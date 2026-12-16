@@ -1,27 +1,1106 @@
-<div class="hero-art" aria-hidden="true">
-<svg viewBox="0 0 550 390" width="550" height="390" xmlns="http://www.w3.org/2000/svg">
-<defs>
-  <linearGradient id="halo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#69d3c1" stop-opacity=".9"/><stop offset="1" stop-color="#2c7184" stop-opacity=".18"/></linearGradient>
-  <radialGradient id="glow"><stop stop-color="#248b87" stop-opacity=".3"/><stop offset="1" stop-color="#248b87" stop-opacity="0"/></radialGradient>
-</defs>
-<circle cx="288" cy="195" r="188" fill="url(#glow)"/>
-<g fill="none" stroke="url(#halo)" stroke-width="1.15">
-  <path d="M48 219 Q172 63 302 206 T526 160"/>
-  <path d="M40 245 Q170 77 303 220 T530 174"/>
-  <path d="M36 271 Q162 91 305 234 T535 189"/>
-  <path d="M39 298 Q162 113 309 251 T532 205"/>
-  <path d="M42 326 Q172 143 322 270 T529 222"/>
-  <path d="M49 186 Q170 47 299 187 T528 141"/>
-  <path d="M67 160 Q177 34 292 172 T525 123"/>
-  <path d="M95 130 Q185 29 285 156 T510 106"/>
-  <path d="M132 104 Q204 34 280 142 T485 94"/>
-  <path d="M168 84 Q224 45 281 130 T464 80"/>
-  <path d="M212 69 Q246 55 286 118 T438 68"/>
-</g>
-<g fill="none" stroke="#559994" stroke-opacity=".26" stroke-width="1">
-  <path d="M62 119Q250 181 485 307"/><path d="M73 162Q240 210 473 340"/><path d="M95 220Q245 244 435 369"/>
-  <path d="M132 58Q265 147 535 248"/><path d="M185 35Q320 163 538 200"/>
-</g>
-<circle cx="303" cy="206" r="4.3" fill="#7ae5cc"/><circle cx="306" cy="234" r="3" fill="#7ae5cc"/><circle cx="308" cy="251" r="3" fill="#7ae5cc"/>
-<g font-size="11" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" fill="#76b8ad"><text x="358" y="36">COMPUTATIONAL FLUID DYNAMICS</text><text x="352" y="350">NUMERICAL METHODS · HPC</text></g>
-</svg><span class="art-caption">ABSTRACT FLOW-FIELD GRAPHIC · DECORATIVE</span></div>
+<figure class="hero-art hero-figure" aria-label="Interactive 2D unsteady aerodynamic simulation around a selectable airfoil with live Cl and Cd telemetry">
+  <div class="foil-toolbar" role="group" aria-label="Airfoil selector">
+    <div class="foil-presets">
+      <button type="button" class="foil-btn is-active" data-preset="2412">NACA 2412</button>
+      <button type="button" class="foil-btn" data-preset="0012">NACA 0012</button>
+      <button type="button" class="foil-btn" data-preset="23012">NACA 23012</button>
+      <button type="button" class="foil-btn" data-preset="RAE2822">RAE 2822</button>
+    </div>
+    <form class="foil-custom" data-foil-form novalidate>
+      <label for="naca-input" class="sr-only">Custom NACA 4 or 5 digit code</label>
+      <input
+        id="naca-input"
+        type="text"
+        inputmode="numeric"
+        maxlength="9"
+        placeholder="NACA 4–5 digits"
+        autocomplete="off"
+        data-foil-input
+      />
+      <button type="submit" class="foil-apply">Set</button>
+    </form>
+  </div>
+
+  <div class="cfd-telemetry">
+    <div class="cfd-panel cfd-flow-panel">
+      <div class="cfd-hud cfd-hud-top" aria-hidden="true">
+        <span class="hud-dot" data-state-dot></span>
+        <span class="hud-fixed hud-foil" data-foil-label>NACA 2412</span>
+        <span class="hud-fixed hud-alpha" data-alpha-readout>α = +2.0°</span>
+        <span class="hud-fixed hud-gust" data-gust-readout>w<sub>g</sub>/U<sub>∞</sub> = +0.00</span>
+      </div>
+      <canvas class="cfd-canvas cfd-flow-canvas" data-flow-canvas width="390" height="285"></canvas>
+      <div class="cfd-hud cfd-hud-bottom" aria-hidden="true">
+        <span class="hud-hint-fixed">DRAG c/4 TO PITCH · SCROLL FOR GUST</span>
+        <span class="hud-fixed hud-sep-state" data-sep-readout>f = 1.00 · ATTACHED</span>
+      </div>
+    </div>
+
+    <div class="cfd-panel cfd-chart-panel">
+      <div class="cfd-hud cfd-hud-top cfd-chart-hud" aria-hidden="true">
+        <span class="legend-cl"><i></i>C<sub>L</sub> <strong class="hud-fixed hud-cl" data-cl-val>+0.44</strong></span>
+        <span class="legend-cd"><i></i>C<sub>D</sub> <strong class="hud-fixed hud-cd" data-cd-val>0.008</strong></span>
+      </div>
+      <canvas class="cfd-canvas" data-chart-canvas width="240" height="285"></canvas>
+      <div class="cfd-hud cfd-hud-bottom" aria-hidden="true">
+        <span>ROLLING 10s WINDOW</span>
+        <span class="hud-fixed hud-time" data-time-readout>t = 0.0s</span>
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="hero-caption">
+    <strong>Fig. 1.</strong> Unsteady 2D aerodynamic response of the
+    <strong data-caption-foil>NACA 2412</strong> airfoil (incompressible lumped-vortex method with Kelvin free-wake shedding and Leishman–Beddoes dynamic-stall separation, <em>M</em><sub>∞</sub> ≪ 1). Drag vertically to pitch around <em>c</em>/4 or scroll to inject a convecting vertical gust <em>w<sub>g</sub></em>/<em>U</em><sub>∞</sub>; the right panel records <em>C<sub>L</sub></em>(<em>t</em>) and <em>C<sub>D</sub></em>(<em>t</em>) over a rolling 10 s window.
+  </figcaption>
+</figure>
+
+<script is:inline>
+  (() => {
+    const flowCanvas = document.querySelector('[data-flow-canvas]');
+    const chartCanvas = document.querySelector('[data-chart-canvas]');
+    if (!flowCanvas || !chartCanvas) return;
+
+    const fCtx = flowCanvas.getContext('2d');
+    const cCtx = chartCanvas.getContext('2d');
+    if (!fCtx || !cCtx) return;
+
+    const foilLabelEl = document.querySelector('[data-foil-label]');
+    const captionFoilEl = document.querySelector('[data-caption-foil]');
+    const alphaEl = document.querySelector('[data-alpha-readout]');
+    const gustEl = document.querySelector('[data-gust-readout]');
+    const sepEl = document.querySelector('[data-sep-readout]');
+    const stateDot = document.querySelector('[data-state-dot]');
+    const clEl = document.querySelector('[data-cl-val]');
+    const cdEl = document.querySelector('[data-cd-val]');
+    const timeEl = document.querySelector('[data-time-readout]');
+    const presetBtns = Array.from(document.querySelectorAll('[data-preset]'));
+    const foilForm = document.querySelector('[data-foil-form]');
+    const foilInput = document.querySelector('[data-foil-input]');
+
+    // =========================================================================
+    // 1. AIRFOIL GEOMETRY ENGINE: NACA 4-DIGIT, NACA 5-DIGIT & RAE 2822
+    // =========================================================================
+    const nacaThickness = (t, x) =>
+      5 * t * (
+        0.2969 * Math.sqrt(Math.max(0, x)) -
+        0.1260 * x -
+        0.3516 * x * x +
+        0.2843 * x * x * x -
+        0.1015 * x * x * x * x
+      );
+
+    // RAE 2822 standard supercritical coordinates (AGARD AR-138)
+    const RAE_X  = [0.0, 0.005, 0.015, 0.03, 0.05, 0.08, 0.12, 0.18, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.93, 1.0];
+    const RAE_YU = [0.0, 0.0112, 0.0196, 0.0277, 0.0355, 0.0442, 0.0524, 0.0598, 0.0630, 0.0628, 0.0591, 0.0525, 0.0434, 0.0324, 0.0201, 0.0098, 0.0];
+    const RAE_YL = [0.0, -0.0108, -0.0185, -0.0258, -0.0332, -0.0415, -0.0493, -0.0563, -0.0592, -0.0581, -0.0518, -0.0413, -0.0285, -0.0154, -0.0052, -0.0005, 0.0];
+
+    const interpTable = (xs, ys, x) => {
+      if (x <= xs[0]) return ys[0];
+      if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
+      let lo = 0, hi = xs.length - 1;
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1;
+        if (xs[mid] <= x) lo = mid;
+        else hi = mid;
+      }
+      const frac = (x - xs[lo]) / (xs[hi] - xs[lo]);
+      return ys[lo] + frac * (ys[hi] - ys[lo]);
+    };
+
+    const makeRAE2822 = () => ({
+      name: 'RAE 2822',
+      camberY: (x) => 0.5 * (interpTable(RAE_X, RAE_YU, x) + interpTable(RAE_X, RAE_YL, x)),
+      thicknessY: (x) => 0.5 * (interpTable(RAE_X, RAE_YU, x) - interpTable(RAE_X, RAE_YL, x)),
+      stallPos: 13.5,
+      stallNeg: -11.5
+    });
+
+    const NACA5_STD = {
+      1: { m: 0.0580, k1: 361.400 },
+      2: { m: 0.1260, k1: 51.640 },
+      3: { m: 0.2025, k1: 15.957 },
+      4: { m: 0.2900, k1: 6.643 },
+      5: { m: 0.3910, k1: 3.230 }
+    };
+    const NACA5_REFLEX = {
+      2: { m: 0.1300, k1: 51.990, r: 0.000764 },
+      3: { m: 0.2170, k1: 15.793, r: 0.00677 },
+      4: { m: 0.3180, k1: 6.520, r: 0.0303 },
+      5: { m: 0.4410, k1: 3.191, r: 0.1355 }
+    };
+
+    const parseAirfoil = (raw) => {
+      const cleaned = String(raw || '').trim().toUpperCase().replace(/^NACA\s*/, '');
+      if (cleaned === 'RAE2822' || cleaned === 'RAE 2822') return makeRAE2822();
+
+      // 4-digit NACA: M P XX
+      if (/^\d{4}$/.test(cleaned)) {
+        const m = parseInt(cleaned[0], 10) / 100;
+        const p = parseInt(cleaned[1], 10) / 10;
+        const t = Math.max(0.04, Math.min(0.30, parseInt(cleaned.slice(2), 10) / 100));
+        return {
+          name: `NACA ${cleaned}`,
+          camberY: (x) => {
+            if (m === 0 || p === 0) return 0;
+            return x < p
+              ? (m / (p * p)) * (2 * p * x - x * x)
+              : (m / ((1 - p) * (1 - p))) * ((1 - 2 * p) + 2 * p * x - x * x);
+          },
+          thicknessY: (x) => nacaThickness(t, x),
+          stallPos: 13.0 + t * 12,
+          stallNeg: -(12.5 + t * 10)
+        };
+      }
+
+      // 5-digit NACA: L P Q XX
+      if (/^\d{5}$/.test(cleaned)) {
+        const L = parseInt(cleaned[0], 10);
+        const P = parseInt(cleaned[1], 10);
+        const Q = parseInt(cleaned[2], 10);
+        const t = Math.max(0.04, Math.min(0.30, parseInt(cleaned.slice(3), 10) / 100));
+        if ((Q !== 0 && Q !== 1) || (Q === 0 && !NACA5_STD[P]) || (Q === 1 && !NACA5_REFLEX[P])) {
+          return null;
+        }
+        const scaleL = L / 2;
+        if (Q === 0) {
+          const { m, k1 } = NACA5_STD[P];
+          const k = k1 * scaleL;
+          return {
+            name: `NACA ${cleaned}`,
+            camberY: (x) =>
+              x < m
+                ? (k / 6) * (x * x * x - 3 * m * x * x + m * m * (3 - m) * x)
+                : ((k * m * m * m) / 6) * (1 - x),
+            thicknessY: (x) => nacaThickness(t, x),
+            stallPos: 14.0 + t * 10,
+            stallNeg: -(12.0 + t * 10)
+          };
+        } else {
+          const { m, k1, r } = NACA5_REFLEX[P];
+          const k = k1 * scaleL;
+          const om3 = (1 - m) * (1 - m) * (1 - m);
+          const m3 = m * m * m;
+          return {
+            name: `NACA ${cleaned}`,
+            camberY: (x) =>
+              x < m
+                ? (k / 6) * ((x - m) * (x - m) * (x - m) - r * om3 * x - m3 * x + m3)
+                : (k / 6) * (r * (x - m) * (x - m) * (x - m) - r * om3 * x - m3 * x + m3),
+            thicknessY: (x) => nacaThickness(t, x),
+            stallPos: 13.5 + t * 10,
+            stallNeg: -(12.5 + t * 10)
+          };
+        }
+      }
+      return null;
+    };
+
+    // =========================================================================
+    // 2. UNSTEADY LUMPED-VORTEX METHOD + LEISHMAN-BEDDOES DYNAMIC STALL
+    // =========================================================================
+    const N = 8;
+    const M = N + 1;
+    const U_INF = 1.0;
+    const CHORD = 1.0;
+    const PIVOT_X = 0.25;
+    const PIVOT_Y = 0.0;
+    const ALPHA_MIN_DEG = -20.0;
+    const ALPHA_MAX_DEG = 25.0;
+    const CD0 = 0.008;
+    const DT_SOL = 0.055;
+    const DS_LB = (2 * U_INF * DT_SOL) / CHORD;
+    const RC2 = 0.030 * 0.030;
+    const MAX_WAKE = 56;
+
+    const teBodyX = 1.0 - PIVOT_X;
+    const teBodyY = 0.0 - PIVOT_Y;
+    const shedBodyX = teBodyX + 0.25 * U_INF * DT_SOL;
+    const shedBodyY = teBodyY;
+
+    const biotUnit = (x, y, x0, y0) => {
+      const dx = x - x0;
+      const dy = y - y0;
+      const denom = 2 * Math.PI * (dx * dx + dy * dy + RC2);
+      return [dy / denom, -dx / denom];
+    };
+
+    const invertMatrix = (mat) => {
+      const size = mat.length;
+      const A = mat.map((r) => r.slice());
+      const I = Array.from({ length: size }, (_, i) =>
+        Array.from({ length: size }, (_, j) => (i === j ? 1 : 0))
+      );
+      for (let col = 0; col < size; col++) {
+        let piv = col;
+        for (let r = col + 1; r < size; r++) {
+          if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+        }
+        [A[col], A[piv]] = [A[piv], A[col]];
+        [I[col], I[piv]] = [I[piv], I[col]];
+        const diag = A[col][col] || 1e-12;
+        for (let j = 0; j < size; j++) {
+          A[col][j] /= diag;
+          I[col][j] /= diag;
+        }
+        for (let r = 0; r < size; r++) {
+          if (r === col) continue;
+          const f = A[r][col];
+          for (let j = 0; j < size; j++) {
+            A[r][j] -= f * A[col][j];
+            I[r][j] -= f * I[col][j];
+          }
+        }
+      }
+      return I;
+    };
+
+    // Active airfoil & solver state
+    let currentFoil = parseAirfoil('2412');
+    let bodyPanels = [];
+    let bodyContour = [];
+    let A_inv = [];
+    let alphaL0Deg = -2.1;
+
+    let alphaDeg = 2.0;
+    let targetAlphaDeg = 2.0;
+    let prevAlphaRad = (alphaDeg * Math.PI) / 180;
+
+    const toWorld = (bx, by, aRad) => {
+      const cA = Math.cos(-aRad);
+      const sA = Math.sin(-aRad);
+      return [PIVOT_X + bx * cA - by * sA, PIVOT_Y + bx * sA + by * cA];
+    };
+
+    const rotVec = (vx, vy, aRad) => {
+      const cA = Math.cos(-aRad);
+      const sA = Math.sin(-aRad);
+      return [vx * cA - vy * sA, vx * sA + vy * cA];
+    };
+
+    const worldPanels = Array.from({ length: N }, () => ({
+      xv: 0, yv: 0, xc: 0, yc: 0, nx: 0, ny: 0, ds: 0, sinAlpha: 0
+    }));
+    let worldShedX = 0, worldShedY = 0;
+
+    const syncWorldGeometry = (aRad) => {
+      for (let i = 0; i < N; i++) {
+        const bp = bodyPanels[i];
+        const [xv, yv] = toWorld(bp.xv, bp.yv, aRad);
+        const [xc, yc] = toWorld(bp.xc, bp.yc, aRad);
+        const [nx, ny] = rotVec(bp.nx, bp.ny, aRad);
+        worldPanels[i].xv = xv;
+        worldPanels[i].yv = yv;
+        worldPanels[i].xc = xc;
+        worldPanels[i].yc = yc;
+        worldPanels[i].nx = nx;
+        worldPanels[i].ny = ny;
+        worldPanels[i].ds = bp.ds;
+        worldPanels[i].sinAlpha = -nx;
+      }
+      [worldShedX, worldShedY] = toWorld(shedBodyX, shedBodyY, aRad);
+    };
+
+    let gammaBound = new Float64Array(N);
+    let prevCumGamma = new Float64Array(N);
+    let totalGammaBound = 0;
+    const wake = [];
+
+    let clPotLag = 0.44;
+    let fSep = 1.0;
+    let clVortex = 0.0;
+    let prevCv = 0.0;
+    let stallPhase = 0.0;
+    let sepShedCounter = 0;
+    let currentCl = 0.44;
+    let currentCd = CD0;
+
+    const loadAirfoil = (foil) => {
+      currentFoil = foil;
+      bodyPanels = [];
+      for (let i = 0; i < N; i++) {
+        const x0 = i / N;
+        const x1 = (i + 1) / N;
+        const xa = x0 - PIVOT_X, ya = foil.camberY(x0) - PIVOT_Y;
+        const xb = x1 - PIVOT_X, yb = foil.camberY(x1) - PIVOT_Y;
+        const dx = xb - xa, dy = yb - ya;
+        const ds = Math.hypot(dx, dy);
+        bodyPanels.push({
+          xv: xa + 0.25 * dx,
+          yv: ya + 0.25 * dy,
+          xc: xa + 0.75 * dx,
+          yc: ya + 0.75 * dy,
+          nx: -dy / ds,
+          ny: dx / ds,
+          ds
+        });
+      }
+
+      // Build smooth closed contour
+      const steps = 44;
+      const upper = [];
+      const lower = [];
+      for (let i = 0; i <= steps; i++) {
+        const beta = (i / steps) * Math.PI;
+        const x = 0.5 * (1 - Math.cos(beta));
+        const yt = foil.thicknessY(x);
+        const yc = foil.camberY(x);
+        const eps = 1e-4;
+        const xL = Math.max(0, x - eps), xR = Math.min(1, x + eps);
+        const dyc = (foil.camberY(xR) - foil.camberY(xL)) / Math.max(1e-6, xR - xL);
+        const th = Math.atan(dyc);
+        upper.push([x - yt * Math.sin(th) - PIVOT_X, yc + yt * Math.cos(th) - PIVOT_Y]);
+        lower.push([x + yt * Math.sin(th) - PIVOT_X, yc - yt * Math.cos(th) - PIVOT_Y]);
+      }
+      bodyContour = upper.concat(lower.reverse());
+
+      // Assemble & invert invariant body-frame influence matrix
+      const A = Array.from({ length: M }, () => Array(M).fill(0));
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          const [u, v] = biotUnit(bodyPanels[i].xc, bodyPanels[i].yc, bodyPanels[j].xv, bodyPanels[j].yv);
+          A[i][j] = u * bodyPanels[i].nx + v * bodyPanels[i].ny;
+        }
+        const [uw, vw] = biotUnit(bodyPanels[i].xc, bodyPanels[i].yc, shedBodyX, shedBodyY);
+        A[i][N] = uw * bodyPanels[i].nx + vw * bodyPanels[i].ny;
+        A[N][i] = 1.0;
+      }
+      A[N][N] = 1.0;
+      A_inv = invertMatrix(A);
+
+      // Compute exact zero-lift angle alpha_L0 from steady alpha=0 solve
+      const A_s_inv = invertMatrix(A.slice(0, N).map((r) => r.slice(0, N)));
+      let gZero = 0;
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) gZero += A_s_inv[i][j] * (-U_INF * bodyPanels[j].nx);
+      }
+      const clZero = (2 * gZero) / (U_INF * CHORD);
+      alphaL0Deg = -(clZero / (2 * Math.PI)) * (180 / Math.PI);
+
+      // Re-initialize steady bound circulation at current alpha
+      const aRad = (alphaDeg * Math.PI) / 180;
+      prevAlphaRad = aRad;
+      syncWorldGeometry(aRad);
+      gammaBound = new Float64Array(N);
+      prevCumGamma = new Float64Array(N);
+      let sum = 0;
+      for (let i = 0; i < N; i++) {
+        let g = 0;
+        for (let j = 0; j < N; j++) g += A_s_inv[i][j] * (-U_INF * worldPanels[j].nx);
+        gammaBound[i] = g;
+        sum += g;
+        prevCumGamma[i] = sum;
+      }
+      totalGammaBound = sum;
+      wake.length = 0;
+      clPotLag = (2 * totalGammaBound) / (U_INF * CHORD);
+      fSep = staticKirchhoffF(alphaDeg);
+      clVortex = 0;
+      prevCv = 0;
+
+      // Update labels in HUD & Fig. 1 caption
+      if (foilLabelEl) foilLabelEl.textContent = foil.name;
+      if (captionFoilEl) captionFoilEl.textContent = foil.name;
+    };
+
+    const staticKirchhoffF = (alphaEffDeg) => {
+      const aPos = currentFoil.stallPos;
+      const aNeg = currentFoil.stallNeg;
+      const S1 = 3.0, S2 = 2.6;
+      if (alphaEffDeg >= 0) {
+        if (alphaEffDeg <= aPos) return Math.min(1.0, 1.0 - 0.3 * Math.exp((alphaEffDeg - aPos) / S1));
+        return Math.max(0.04, 0.04 + 0.66 * Math.exp((aPos - alphaEffDeg) / S2));
+      } else {
+        if (alphaEffDeg >= aNeg) return Math.min(1.0, 1.0 - 0.3 * Math.exp((aNeg - alphaEffDeg) / S1));
+        return Math.max(0.04, 0.04 + 0.66 * Math.exp((alphaEffDeg - aNeg) / S2));
+      }
+    };
+
+    loadAirfoil(currentFoil);
+
+    // Preset buttons & custom NACA 4/5-digit form
+    const setActivePreset = (code) => {
+      presetBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.preset === code));
+    };
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const code = btn.dataset.preset || '2412';
+        const parsed = parseAirfoil(code);
+        if (parsed) {
+          loadAirfoil(parsed);
+          setActivePreset(code);
+          if (foilInput) {
+            foilInput.value = '';
+            foilInput.classList.remove('is-error');
+          }
+        }
+      });
+    });
+
+    if (foilForm && foilInput) {
+      foilForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const parsed = parseAirfoil(foilInput.value);
+        if (parsed) {
+          loadAirfoil(parsed);
+          setActivePreset('');
+          foilInput.classList.remove('is-error');
+        } else {
+          foilInput.classList.add('is-error');
+        }
+      });
+      foilInput.addEventListener('input', () => foilInput.classList.remove('is-error'));
+    }
+
+    // =========================================================================
+    // 3. INTERACTION: MOUSE DRAG TO PITCH (c/4) + SCROLL VELOCITY GUSTS
+    // =========================================================================
+    let isDragging = false;
+    let isHovering = false;
+    let dragStartY = 0;
+    let dragStartAlpha = alphaDeg;
+
+    flowCanvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      dragStartY = e.clientY;
+      dragStartAlpha = targetAlphaDeg;
+      flowCanvas.setPointerCapture(e.pointerId);
+      flowCanvas.classList.add('dragging');
+    });
+
+    flowCanvas.addEventListener('pointermove', (e) => {
+      isHovering = true;
+      if (!isDragging) return;
+      const dy = e.clientY - dragStartY;
+      targetAlphaDeg = Math.max(ALPHA_MIN_DEG, Math.min(ALPHA_MAX_DEG, dragStartAlpha - dy * 0.16));
+    });
+
+    const endDrag = () => {
+      isDragging = false;
+      flowCanvas.classList.remove('dragging');
+    };
+    flowCanvas.addEventListener('pointerup', endDrag);
+    flowCanvas.addEventListener('pointercancel', endDrag);
+    flowCanvas.addEventListener('pointerleave', () => { isHovering = false; });
+    flowCanvas.addEventListener('dblclick', () => { targetAlphaDeg = 2.0; });
+
+    const t0 = performance.now();
+    let lastFrameTime = t0;
+    let lastScrollY = window.scrollY;
+    let lastScrollTime = t0;
+    let rawScrollVel = 0;
+    let smoothGust = 0;
+
+    window.addEventListener('scroll', () => {
+      const now = performance.now();
+      const y = window.scrollY;
+      const dt = Math.max(0.012, (now - lastScrollTime) / 1000);
+      const dy = y - lastScrollY;
+      if (dy !== 0) {
+        rawScrollVel = rawScrollVel * 0.3 + (dy / dt) * 0.7;
+      }
+      lastScrollY = y;
+      lastScrollTime = now;
+    }, { passive: true });
+
+    window.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > 0) {
+        rawScrollVel = rawScrollVel * 0.35 + e.deltaY * 26 * 0.65;
+      }
+    }, { passive: true });
+
+    const X_MIN = -0.95;
+    const X_MAX = 2.15;
+    const GUST_BUF = 96;
+    const gustHistory = new Float32Array(GUST_BUF);
+    let gustHead = 0;
+
+    const gustAtX = (x) => {
+      const delaySteps = Math.round((x - X_MIN) / (U_INF * DT_SOL));
+      const clamped = Math.max(0, Math.min(GUST_BUF - 1, delaySteps));
+      const idx = (gustHead - clamped + GUST_BUF) % GUST_BUF;
+      return gustHistory[idx];
+    };
+
+    const kirchhoffFactor = () => {
+      const k = 0.5 * (1 + Math.sqrt(Math.max(0.04, fSep)));
+      return k * k;
+    };
+
+    const fieldVelocity = (x, y, includeWake = true) => {
+      let u = U_INF;
+      let v = gustAtX(x);
+      const kVisc = kirchhoffFactor();
+      for (let j = 0; j < N; j++) {
+        const [ub, vb] = biotUnit(x, y, worldPanels[j].xv, worldPanels[j].yv);
+        u += ub * gammaBound[j] * kVisc;
+        v += vb * gammaBound[j] * kVisc;
+      }
+      if (includeWake) {
+        for (let k = 0; k < wake.length; k++) {
+          const wv = wake[k];
+          const [uw, vw] = biotUnit(x, y, wv.x, wv.y);
+          u += uw * wv.g;
+          v += vw * wv.g;
+        }
+      }
+      return [u, v];
+    };
+
+    const stepSolver = () => {
+      gustHead = (gustHead + 1) % GUST_BUF;
+      gustHistory[gustHead] = smoothGust;
+
+      alphaDeg += (targetAlphaDeg - alphaDeg) * 0.25;
+      const alphaRad = (alphaDeg * Math.PI) / 180;
+      const alphaDot = (alphaRad - prevAlphaRad) / DT_SOL;
+      prevAlphaRad = alphaRad;
+      syncWorldGeometry(alphaRad);
+
+      const rhs = new Float64Array(M);
+      for (let i = 0; i < N; i++) {
+        const pi = worldPanels[i];
+        let ux = U_INF;
+        let uy = gustAtX(pi.xc);
+        for (let k = 0; k < wake.length; k++) {
+          const wv = wake[k];
+          const [uw, vw] = biotUnit(pi.xc, pi.yc, wv.x, wv.y);
+          ux += uw * wv.g;
+          uy += vw * wv.g;
+        }
+        const rx = pi.xc - PIVOT_X;
+        const ry = pi.yc - PIVOT_Y;
+        const vSurfX = alphaDot * ry;
+        const vSurfY = -alphaDot * rx;
+        rhs[i] = -((ux - vSurfX) * pi.nx + (uy - vSurfY) * pi.ny);
+      }
+      rhs[N] = totalGammaBound;
+
+      const nextGamma = new Float64Array(N);
+      let newTotal = 0;
+      for (let i = 0; i < N; i++) {
+        let sum = 0;
+        const row = A_inv[i];
+        for (let j = 0; j < M; j++) sum += row[j] * rhs[j];
+        nextGamma[i] = sum;
+        newTotal += sum;
+      }
+      let gammaWakeNew = 0;
+      {
+        const row = A_inv[N];
+        for (let j = 0; j < M; j++) gammaWakeNew += row[j] * rhs[j];
+      }
+
+      let liftCirc = 0;
+      let liftAdded = 0;
+      let dragInd = 0;
+      let cum = 0;
+      for (let i = 0; i < N; i++) {
+        const g = nextGamma[i];
+        cum += g;
+        const dCumDt = (cum - prevCumGamma[i]) / DT_SOL;
+        prevCumGamma[i] = cum;
+
+        liftCirc += g;
+        liftAdded += dCumDt * worldPanels[i].ds;
+
+        let wWake = 0;
+        for (let k = 0; k < wake.length; k++) {
+          const [, vw] = biotUnit(worldPanels[i].xv, worldPanels[i].yv, wake[k].x, wake[k].y);
+          wWake += vw * wake[k].g;
+        }
+        const [, vwNew] = biotUnit(worldPanels[i].xv, worldPanels[i].yv, worldShedX, worldShedY);
+        wWake += vwNew * gammaWakeNew;
+
+        dragInd += -wWake * g + dCumDt * worldPanels[i].ds * worldPanels[i].sinAlpha;
+      }
+
+      gammaBound = nextGamma;
+      totalGammaBound = newTotal;
+
+      const clPot = (2 / (U_INF * CHORD)) * liftCirc + (2 / (U_INF * U_INF * CHORD)) * liftAdded * 0.45;
+      const cdInd = Math.max(0, (2 / (U_INF * U_INF * CHORD)) * dragInd);
+
+      // Leishman-Beddoes dynamic stall coupling
+      clPotLag += (clPot - clPotLag) * (1 - Math.exp(-DS_LB / 1.7));
+      const alphaLagDeg = (clPotLag / (2 * Math.PI)) * (180 / Math.PI) + alphaL0Deg;
+
+      const fStat = staticKirchhoffF(alphaLagDeg);
+      fSep += (fStat - fSep) * (1 - Math.exp(-DS_LB / 3.0));
+
+      const kF = kirchhoffFactor();
+      const clKirchhoff = clPot * kF;
+      const cv = clPot * (1 - kF);
+      const dCv = cv - prevCv;
+      prevCv = cv;
+      const levFeed = Math.sign(clPot) * dCv > 0 ? dCv * 0.65 : 0;
+      clVortex = clVortex * Math.exp(-DS_LB / 5.5) + levFeed;
+
+      const sepIntensity = Math.max(0, (0.65 - fSep) / 0.61);
+      const aEffRad = alphaRad + Math.atan(gustAtX(PIVOT_X) / U_INF);
+      const stOmega = (2 * Math.PI * 0.20 * U_INF) / Math.max(0.22, Math.abs(Math.sin(aEffRad)));
+      stallPhase += stOmega * DT_SOL;
+      const shedOsc = sepIntensity > 0 ? 0.085 * sepIntensity * Math.sin(stallPhase) : 0;
+
+      const clVisc = clKirchhoff + clVortex + shedOsc;
+      const cdSep = (1 - kF) * Math.abs(clPot * Math.sin(aEffRad)) * 1.15
+        + 0.04 * sepIntensity * sepIntensity * (1 + 0.35 * Math.cos(stallPhase));
+      const cdVisc = CD0 + cdInd + cdSep + 0.010 * (clVisc * clVisc);
+
+      currentCl = currentCl * 0.25 + clVisc * 0.75;
+      currentCd = currentCd * 0.25 + cdVisc * 0.75;
+
+      wake.unshift({ x: worldShedX, y: worldShedY, g: gammaWakeNew, sep: false });
+
+      if (fSep < 0.72) {
+        sepShedCounter++;
+        if (sepShedCounter % 3 === 0) {
+          const upperSide = aEffRad >= 0 ? 1 : -1;
+          const xSep = Math.max(0.08, Math.min(0.92, fSep));
+          const xSepBody = xSep - PIVOT_X;
+          const ySepBody = currentFoil.camberY(xSep) + upperSide * (currentFoil.thicknessY(xSep) + 0.045);
+          const [sx, sy] = toWorld(xSepBody, ySepBody, alphaRad);
+          const sepG = upperSide * (0.016 + 0.022 * sepIntensity) * (0.7 + 0.55 * Math.sin(stallPhase));
+          wake.unshift({ x: sx, y: sy, g: sepG, sep: true });
+        }
+      }
+
+      while (wake.length > MAX_WAKE) wake.pop();
+
+      const nextPos = wake.map((wv, idx) => {
+        let ux = U_INF;
+        let uy = gustAtX(wv.x);
+        for (let j = 0; j < N; j++) {
+          const [ub, vb] = biotUnit(wv.x, wv.y, worldPanels[j].xv, worldPanels[j].yv);
+          ux += ub * gammaBound[j] * kF;
+          uy += vb * gammaBound[j] * kF;
+        }
+        for (let k = 0; k < wake.length; k++) {
+          if (k === idx) continue;
+          const [uw, vw] = biotUnit(wv.x, wv.y, wake[k].x, wake[k].y);
+          ux += uw * wake[k].g;
+          uy += vw * wake[k].g;
+        }
+        return [wv.x + ux * DT_SOL, wv.y + uy * DT_SOL];
+      });
+      for (let k = 0; k < wake.length; k++) {
+        wake[k].x = nextPos[k][0];
+        wake[k].y = nextPos[k][1];
+      }
+    };
+
+    // =========================================================================
+    // 4. RENDERING: FLOW, SEPARATION ZONE, VORTICES & ROLLING 10s CHART
+    // =========================================================================
+    const WINDOW_SEC = 10;
+    const samples = [];
+    let lastSampleTime = -1;
+    let solAccum = 0;
+
+    const PARTICLE_COUNT = 32;
+    const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({
+      x: X_MIN + (i / PARTICLE_COUNT) * (X_MAX - X_MIN),
+      y: -0.78 + ((i * 7) % 11) * 0.156,
+      px: X_MIN,
+      py: 0
+    }));
+
+    const resizeCanvas = (canvas, ctx, fallbackW, fallbackH) => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(180, Math.round(rect.width || fallbackW));
+      const h = Math.max(180, Math.round(rect.height || fallbackH));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w, h };
+    };
+
+    const drawFlow = (w, h, dt) => {
+      fCtx.clearRect(0, 0, w, h);
+
+      const scale = Math.min(w / (X_MAX - X_MIN), h / 1.95);
+      const ox = w * 0.30;
+      const oy = h * 0.52;
+      const toScreen = (wx, wy) => [ox + wx * scale, oy - wy * scale];
+
+      fCtx.strokeStyle = 'rgba(112, 221, 198, 0.06)';
+      fCtx.lineWidth = 1;
+      const gStep = scale * 0.5;
+      for (let x = ox % gStep; x < w; x += gStep) {
+        fCtx.beginPath(); fCtx.moveTo(x, 0); fCtx.lineTo(x, h); fCtx.stroke();
+      }
+      for (let y = oy % gStep; y < h; y += gStep) {
+        fCtx.beginPath(); fCtx.moveTo(0, y); fCtx.lineTo(w, y); fCtx.stroke();
+      }
+
+      const kF = kirchhoffFactor();
+      for (let j = 0; j < N; j++) {
+        const loading = (gammaBound[j] * kF) / worldPanels[j].ds;
+        const mag = Math.min(1, Math.abs(loading) * 1.35);
+        if (mag < 0.05) continue;
+        const [sx, sy] = toScreen(
+          worldPanels[j].xv + worldPanels[j].nx * (loading >= 0 ? 0.08 : -0.08),
+          worldPanels[j].yv + worldPanels[j].ny * (loading >= 0 ? 0.08 : -0.08)
+        );
+        const rad = scale * (0.22 + mag * 0.24);
+        const grad = fCtx.createRadialGradient(sx, sy, 2, sx, sy, rad);
+        grad.addColorStop(0, loading >= 0
+          ? `rgba(112, 221, 198, ${0.15 * mag})`
+          : `rgba(244, 162, 97, ${0.16 * mag})`);
+        grad.addColorStop(1, 'rgba(9, 25, 37, 0)');
+        fCtx.fillStyle = grad;
+        fCtx.beginPath(); fCtx.arc(sx, sy, rad, 0, Math.PI * 2); fCtx.fill();
+      }
+
+      const seedYs = [-0.72, -0.54, -0.37, -0.21, -0.08, 0.08, 0.21, 0.37, 0.54, 0.72];
+      const dsStep = 0.085;
+      const maxSteps = 40;
+      for (let s = 0; s < seedYs.length; s++) {
+        let x = X_MIN, y = seedYs[s];
+        const pts = [toScreen(x, y)];
+        for (let k = 0; k < maxSteps; k++) {
+          const [u1, v1] = fieldVelocity(x, y, true);
+          const m1 = Math.hypot(u1, v1) || 1;
+          const [u2, v2] = fieldVelocity(x + (u1 / m1) * dsStep * 0.5, y + (v1 / m1) * dsStep * 0.5, true);
+          const m2 = Math.hypot(u2, v2) || 1;
+          x += (u2 / m2) * dsStep;
+          y += (v2 / m2) * dsStep;
+          pts.push(toScreen(x, y));
+          if (x > X_MAX + 0.15 || Math.abs(y) > 1.45) break;
+        }
+        const isNear = Math.abs(seedYs[s]) < 0.30;
+        fCtx.beginPath();
+        fCtx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) fCtx.lineTo(pts[i][0], pts[i][1]);
+        fCtx.strokeStyle = isNear ? 'rgba(122, 232, 210, 0.52)' : 'rgba(86, 166, 178, 0.28)';
+        fCtx.lineWidth = isNear ? 1.35 : 0.95;
+        fCtx.stroke();
+      }
+
+      if (wake.length > 1) {
+        const teWake = wake.filter((wv) => !wv.sep);
+        if (teWake.length > 1) {
+          fCtx.beginPath();
+          teWake.forEach((wv, idx) => {
+            const [sx, sy] = toScreen(wv.x, wv.y);
+            if (idx === 0) fCtx.moveTo(sx, sy); else fCtx.lineTo(sx, sy);
+          });
+          fCtx.strokeStyle = 'rgba(148, 224, 214, 0.30)';
+          fCtx.lineWidth = 1.2;
+          fCtx.stroke();
+        }
+        for (let k = 0; k < wake.length; k++) {
+          const wv = wake[k];
+          const strength = Math.abs(wv.g);
+          if (strength < 0.0015) continue;
+          const [sx, sy] = toScreen(wv.x, wv.y);
+          const fade = Math.max(0.14, 1 - k / MAX_WAKE);
+          const radius = Math.min(22, 3.8 + strength * 220);
+          const isPos = wv.g > 0;
+
+          const vg = fCtx.createRadialGradient(sx, sy, 1, sx, sy, radius);
+          if (wv.sep) {
+            vg.addColorStop(0, `rgba(231, 111, 81, ${0.78 * fade})`);
+            vg.addColorStop(1, 'rgba(9, 25, 37, 0)');
+          } else {
+            vg.addColorStop(0, isPos
+              ? `rgba(112, 221, 198, ${0.76 * fade})`
+              : `rgba(244, 162, 97, ${0.80 * fade})`);
+            vg.addColorStop(1, 'rgba(9, 25, 37, 0)');
+          }
+          fCtx.fillStyle = vg;
+          fCtx.beginPath(); fCtx.arc(sx, sy, radius, 0, Math.PI * 2); fCtx.fill();
+
+          fCtx.strokeStyle = wv.sep
+            ? `rgba(255, 165, 138, ${0.65 * fade})`
+            : (isPos ? `rgba(150, 245, 225, ${0.55 * fade})` : `rgba(255, 198, 148, ${0.55 * fade})`);
+          fCtx.lineWidth = 1;
+          fCtx.beginPath(); fCtx.arc(sx, sy, Math.max(2.2, radius * 0.44), 0, Math.PI * 1.55); fCtx.stroke();
+        }
+      }
+
+      for (const p of particles) {
+        p.px = p.x; p.py = p.y;
+        const [u, v] = fieldVelocity(p.x, p.y, true);
+        p.x += u * dt * 1.05; p.y += v * dt * 1.05;
+        if (p.x > X_MAX + 0.05 || Math.abs(p.y) > 1.25) {
+          p.x = X_MIN; p.y = -0.78 + Math.random() * 1.56; p.px = p.x; p.py = p.y;
+          continue;
+        }
+        const [x0, y0] = toScreen(p.px, p.py);
+        const [x1, y1] = toScreen(p.x, p.y);
+        fCtx.beginPath(); fCtx.moveTo(x0, y0); fCtx.lineTo(x1, y1);
+        fCtx.strokeStyle = 'rgba(186, 252, 238, 0.74)';
+        fCtx.lineWidth = 1.65;
+        fCtx.stroke();
+      }
+
+      const gIn = gustAtX(X_MIN + 0.08);
+      const ax = 20, ay = oy;
+      const dv = Math.max(-42, Math.min(42, -gIn * 90));
+      fCtx.strokeStyle = Math.abs(gIn) > 0.025 ? '#f4a261' : 'rgba(112, 221, 198, 0.45)';
+      fCtx.lineWidth = 1.9;
+      fCtx.beginPath(); fCtx.moveTo(ax, ay); fCtx.lineTo(ax + 18, ay + dv); fCtx.stroke();
+      const ang = Math.atan2(dv, 18);
+      fCtx.beginPath();
+      fCtx.moveTo(ax + 18, ay + dv);
+      fCtx.lineTo(ax + 18 - 6 * Math.cos(ang - 0.5), ay + dv - 6 * Math.sin(ang - 0.5));
+      fCtx.moveTo(ax + 18, ay + dv);
+      fCtx.lineTo(ax + 18 - 6 * Math.cos(ang + 0.5), ay + dv - 6 * Math.sin(ang + 0.5));
+      fCtx.stroke();
+
+      const aRad = (alphaDeg * Math.PI) / 180;
+
+      if (fSep < 0.88) {
+        const upperSide = alphaDeg >= alphaL0Deg ? 1 : -1;
+        const xSep = Math.max(0.05, Math.min(0.95, fSep));
+        const [sepWx, sepWy] = toWorld(xSep - PIVOT_X, currentFoil.camberY(xSep) + upperSide * currentFoil.thicknessY(xSep), aRad);
+        const [teWx, teWy] = toWorld(teBodyX, teBodyY, aRad);
+        const [sepSx, sepSy] = toScreen(sepWx, sepWy);
+        const [teSx, teSy] = toScreen(teWx, teWy);
+        const bubbleH = (1 - fSep) * scale * 0.34 * upperSide;
+
+        fCtx.beginPath();
+        fCtx.moveTo(sepSx, sepSy);
+        fCtx.quadraticCurveTo((sepSx + teSx) * 0.52, (sepSy + teSy) * 0.5 - bubbleH, teSx + 18, teSy - bubbleH * 0.45);
+        fCtx.lineTo(teSx, teSy);
+        fCtx.closePath();
+        fCtx.fillStyle = `rgba(231, 111, 81, ${Math.min(0.32, (0.90 - fSep) * 0.38)})`;
+        fCtx.fill();
+
+        fCtx.beginPath(); fCtx.arc(sepSx, sepSy, 3.6, 0, Math.PI * 2);
+        fCtx.fillStyle = '#ff7b5c'; fCtx.fill();
+      }
+
+      fCtx.beginPath();
+      bodyContour.forEach(([bx, by], idx) => {
+        const [wx, wy] = toWorld(bx, by, aRad);
+        const [sx, sy] = toScreen(wx, wy);
+        if (idx === 0) fCtx.moveTo(sx, sy); else fCtx.lineTo(sx, sy);
+      });
+      fCtx.closePath();
+
+      const [leWx, leWy] = toWorld(-PIVOT_X, 0, aRad);
+      const [teWx, teWy] = toWorld(teBodyX, teBodyY, aRad);
+      const [leSx, leSy] = toScreen(leWx, leWy);
+      const [teSx, teSy] = toScreen(teWx, teWy);
+      const foilGrad = fCtx.createLinearGradient(leSx, leSy, teSx, teSy);
+      foilGrad.addColorStop(0, '#1f556b');
+      foilGrad.addColorStop(0.6, '#123548');
+      foilGrad.addColorStop(1, '#0b2230');
+      fCtx.fillStyle = foilGrad;
+      fCtx.fill();
+      fCtx.strokeStyle = isDragging ? '#ffd0a8' : (fSep < 0.65 ? '#ff9478' : '#82f2da');
+      fCtx.lineWidth = isDragging ? 2.2 : 1.9;
+      fCtx.stroke();
+
+      const [pivSx, pivSy] = toScreen(PIVOT_X, PIVOT_Y);
+      fCtx.beginPath();
+      fCtx.arc(pivSx, pivSy, isDragging || isHovering ? 4.5 : 2.8, 0, Math.PI * 2);
+      fCtx.fillStyle = isDragging ? '#f4a261' : 'rgba(112, 221, 198, 0.85)';
+      fCtx.fill();
+      if (isDragging || isHovering) {
+        fCtx.beginPath(); fCtx.arc(pivSx, pivSy, 9, 0, Math.PI * 2);
+        fCtx.strokeStyle = isDragging ? 'rgba(244, 162, 97, 0.55)' : 'rgba(112, 221, 198, 0.35)';
+        fCtx.lineWidth = 1.2; fCtx.stroke();
+      }
+    };
+
+    let dispClMin = -0.8;
+    let dispClMax = 1.6;
+    let dispCdMax = 0.20;
+
+    const drawChart = (w, h, elapsedSec, dt) => {
+      cCtx.clearRect(0, 0, w, h);
+
+      const padL = 36, padR = 38, padT = 36, padB = 40;
+      const plotW = Math.max(40, w - padL - padR);
+      const plotH = Math.max(40, h - padT - padB);
+
+      const tEnd = Math.max(WINDOW_SEC, elapsedSec);
+      const tStart = tEnd - WINDOW_SEC;
+
+      const visible = samples.filter((s) => s.t >= tStart - 0.5);
+
+      let minCl = 0, maxCl = 0.6, maxCd = 0.06;
+      for (let i = 0; i < visible.length; i++) {
+        const s = visible[i];
+        if (s.cl < minCl) minCl = s.cl;
+        if (s.cl > maxCl) maxCl = s.cl;
+        if (s.cd > maxCd) maxCd = s.cd;
+      }
+
+      const clSpan = Math.max(0.8, maxCl - minCl);
+      const targetClMin = Math.min(-0.4, minCl - 0.14 * clSpan);
+      const targetClMax = Math.max(0.8, maxCl + 0.14 * clSpan);
+      const targetCdMax = Math.max(0.10, maxCd * 1.18);
+
+      const ease = 1 - Math.exp(-Math.min(dt || 0.016, 0.05) / 0.18);
+      // Expand immediately to prevent any visual clipping; shrink smoothly as old peaks scroll out
+      dispClMin = Math.min(minCl - 0.06 * clSpan, dispClMin + (targetClMin - dispClMin) * ease);
+      dispClMax = Math.max(maxCl + 0.06 * clSpan, dispClMax + (targetClMax - dispClMax) * ease);
+      dispCdMax = Math.max(maxCd * 1.06, dispCdMax + (targetCdMax - dispCdMax) * ease);
+
+      const clMin = dispClMin, clMax = dispClMax;
+      const cdMin = 0.0, cdMax = dispCdMax;
+
+      const xForT = (t) => padL + ((t - tStart) / WINDOW_SEC) * plotW;
+      const yForCl = (cl) => padT + (1 - (cl - clMin) / (clMax - clMin)) * plotH;
+      const yForCd = (cd) => padT + (1 - (cd - cdMin) / (cdMax - cdMin)) * plotH;
+
+      cCtx.strokeStyle = 'rgba(112, 221, 198, 0.09)';
+      cCtx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (i / 4) * plotH;
+        cCtx.beginPath(); cCtx.moveTo(padL, y); cCtx.lineTo(padL + plotW, y); cCtx.stroke();
+      }
+
+      const yZero = yForCl(0);
+      cCtx.save();
+      cCtx.setLineDash([3, 3]);
+      cCtx.strokeStyle = 'rgba(112, 221, 198, 0.28)';
+      cCtx.beginPath(); cCtx.moveTo(padL, yZero); cCtx.lineTo(padL + plotW, yZero); cCtx.stroke();
+      cCtx.restore();
+
+      cCtx.strokeStyle = 'rgba(112, 221, 198, 0.25)';
+      cCtx.beginPath();
+      cCtx.moveTo(padL, padT); cCtx.lineTo(padL, padT + plotH);
+      cCtx.lineTo(padL + plotW, padT + plotH); cCtx.lineTo(padL + plotW, padT);
+      cCtx.stroke();
+
+      cCtx.font = '600 9px ui-monospace, SFMono-Regular, Consolas, monospace';
+      cCtx.textBaseline = 'middle';
+
+      cCtx.fillStyle = '#70ddc6';
+      cCtx.textAlign = 'right';
+      cCtx.fillText(clMax.toFixed(1), padL - 5, padT + 2);
+      if (yZero > padT + 12 && yZero < padT + plotH - 12) {
+        cCtx.fillText('0.0', padL - 5, yZero);
+      }
+      cCtx.fillText(clMin.toFixed(1), padL - 5, padT + plotH - 2);
+
+      cCtx.fillStyle = '#f4a261';
+      cCtx.textAlign = 'left';
+      cCtx.fillText(cdMax.toFixed(2), padL + plotW + 5, padT + 2);
+      cCtx.fillText((cdMax * 0.5).toFixed(2), padL + plotW + 5, padT + plotH * 0.5);
+      cCtx.fillText('0.00', padL + plotW + 5, padT + plotH - 2);
+
+      cCtx.fillStyle = '#89bac0';
+      cCtx.textAlign = 'center';
+      cCtx.textBaseline = 'top';
+      [tStart, tStart + 5, tEnd].forEach((tt) => {
+        cCtx.fillText(`${Math.round(tt)}s`, xForT(tt), padT + plotH + 6);
+      });
+
+      if (samples.length < 2) return;
+
+      cCtx.save();
+      cCtx.beginPath(); cCtx.rect(padL, padT, plotW, plotH); cCtx.clip();
+
+      if (visible.length >= 2) {
+        cCtx.beginPath();
+        visible.forEach((s, idx) => {
+          const x = xForT(s.t);
+          const y = yForCl(s.cl);
+          if (idx === 0) cCtx.moveTo(x, y); else cCtx.lineTo(x, y);
+        });
+        cCtx.strokeStyle = '#70ddc6';
+        cCtx.lineWidth = 2;
+        cCtx.stroke();
+
+        const firstX = xForT(visible[0].t);
+        const lastX = xForT(visible[visible.length - 1].t);
+        cCtx.lineTo(lastX, yZero); cCtx.lineTo(firstX, yZero); cCtx.closePath();
+        const clGrad = cCtx.createLinearGradient(0, padT, 0, padT + plotH);
+        clGrad.addColorStop(0, 'rgba(112, 221, 198, 0.20)');
+        clGrad.addColorStop(1, 'rgba(112, 221, 198, 0.02)');
+        cCtx.fillStyle = clGrad;
+        cCtx.fill();
+
+        cCtx.beginPath();
+        visible.forEach((s, idx) => {
+          const x = xForT(s.t);
+          const y = yForCd(s.cd);
+          if (idx === 0) cCtx.moveTo(x, y); else cCtx.lineTo(x, y);
+        });
+        cCtx.strokeStyle = '#f4a261';
+        cCtx.lineWidth = 1.85;
+        cCtx.stroke();
+
+        const last = visible[visible.length - 1];
+        const lx = xForT(last.t);
+        cCtx.fillStyle = '#70ddc6';
+        cCtx.beginPath(); cCtx.arc(lx, yForCl(last.cl), 3.3, 0, Math.PI * 2); cCtx.fill();
+
+        cCtx.fillStyle = '#f4a261';
+        cCtx.beginPath(); cCtx.arc(lx, yForCd(last.cd), 3.3, 0, Math.PI * 2); cCtx.fill();
+      }
+
+      cCtx.restore();
+    };
+
+    const fmtSigned = (val, digits) => `${val >= 0 ? '+' : ''}${val.toFixed(digits)}`;
+
+    let rafId = 0;
+    const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0.008, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+      const elapsedSec = (now - t0) / 1000;
+
+      rawScrollVel *= Math.exp(-dt / 0.24);
+      if (Math.abs(rawScrollVel) < 1) rawScrollVel = 0;
+
+      const targetGust = 0.55 * Math.tanh(rawScrollVel / 420);
+      smoothGust += (targetGust - smoothGust) * Math.min(1, dt * 18);
+
+      solAccum += dt * 1.45;
+      let steps = 0;
+      while (solAccum >= DT_SOL && steps < 3) {
+        stepSolver();
+        solAccum -= DT_SOL;
+        steps++;
+      }
+
+      if (elapsedSec - lastSampleTime >= 0.04) {
+        samples.push({ t: elapsedSec, cl: currentCl, cd: currentCd });
+        lastSampleTime = elapsedSec;
+        const cutoff = elapsedSec - (WINDOW_SEC + 1.5);
+        while (samples.length > 0 && samples[0].t < cutoff) samples.shift();
+      }
+
+      const regime = fSep > 0.85 ? 'ATTACHED' : (fSep > 0.50 ? 'TE SEP' : 'STALL');
+      if (alphaEl) alphaEl.textContent = `α = ${fmtSigned(alphaDeg, 1)}°`;
+      if (gustEl) gustEl.innerHTML = `w<sub>g</sub>/U<sub>∞</sub> = ${fmtSigned(smoothGust, 2)}`;
+      if (sepEl) {
+        sepEl.textContent = `f = ${fSep.toFixed(2)} · ${regime}`;
+        sepEl.style.color = fSep < 0.65 ? '#ff9478' : '';
+      }
+      if (stateDot) {
+        stateDot.style.background = fSep < 0.65 ? '#ff7b5c' : '';
+        stateDot.style.boxShadow = fSep < 0.65 ? '0 0 10px #ff7b5c' : '';
+      }
+      if (clEl) clEl.textContent = fmtSigned(currentCl, 2);
+      if (cdEl) cdEl.textContent = currentCd.toFixed(3);
+      if (timeEl) timeEl.textContent = `t = ${elapsedSec.toFixed(1)}s`;
+
+      const fSize = resizeCanvas(flowCanvas, fCtx, 390, 285);
+      drawFlow(fSize.w, fSize.h, dt);
+
+      const cSize = resizeCanvas(chartCanvas, cCtx, 240, 285);
+      drawChart(cSize.w, cSize.h, elapsedSec, dt);
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) cancelAnimationFrame(rafId);
+      else { lastFrameTime = performance.now(); rafId = requestAnimationFrame(tick); }
+    });
+
+    rafId = requestAnimationFrame(tick);
+  })();
+</script>

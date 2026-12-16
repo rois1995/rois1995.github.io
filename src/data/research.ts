@@ -11,6 +11,9 @@ export interface Project {
   takeaway: string;
   imageTopic: string;
   imageCode: string;
+  imageCaption: string;
+  imageSrc?: string;
+  imageAlt?: string;
   sources: {label:string; href:string}[];
   relatedPublications: string[];
 }
@@ -26,6 +29,7 @@ export const projects: Project[] = [
     contribution: ['Computational aerodynamics and multi-fidelity analysis.', 'Interpretation of numerical and experimental evidence for unconventional tailplane configurations.', 'Co-authorship of the 2026 AIAA Journal paper.'],
     takeaway: 'The project connects experimental evidence with numerical predictions, emphasizing the operating regimes in which aerodynamic responses become nonlinear.',
     imageTopic: 'Swept tailplane / experimental setup', imageCode: 'RESEARCH IMAGE 01',
+    imageCaption: 'Schematic illustration of a swept tailplane with full-span control surface and nonlinear multifidelity lift comparison.',
     sources: [{label:'AIAA Journal paper · DOI',href:'https://doi.org/10.2514/1.J066373'},{label:'Public research repository',href:'https://github.com/rois1995/multi-fidelity-swept-tailplane'}],
     relatedPublications:['Multifidelity Numerical–Experimental Database for Tailplane Aerodynamics', 'Multi-fidelity assessment of the aerodynamic performances of unconventional aircraft tail configurations']
   },
@@ -39,6 +43,7 @@ export const projects: Project[] = [
     contribution: ['Preparation and analysis of SU2 workshop results.', 'Assessment of sensitivity to discretisation and physical-model settings.', 'Co-authorship and presentation of the AIAA SciTech 2025 paper.'],
     takeaway: 'The emphasis is reproducible numerical evidence and a critical interpretation of differences between configurations, meshes, and modelling approaches.',
     imageTopic:'High-lift geometry / CFD comparison', imageCode:'RESEARCH IMAGE 02',
+    imageCaption:'Schematic illustration of a multi-element high-lift airfoil with slot jets and hybrid boundary-layer mesh refinement.',
     sources:[{label:'SU2 project',href:'https://su2code.github.io/'},{label:'AIAA High-Lift Prediction Workshop',href:'https://hiliftpw.larc.nasa.gov/'}],
     relatedPublications:['SU2 Results for the Fifth High Lift Prediction Workshop']
   },
@@ -52,6 +57,7 @@ export const projects: Project[] = [
     contribution:['Development and application of computational methods for ice shedding.', 'Contribution to geometric and numerical workflows used in multi-step icing simulations.', 'Authorship and co-authorship of journal and conference publications.'],
     takeaway:'Reliable geometric treatment and numerical coupling are central to simulations in which the shape of the aerodynamic surface evolves.',
     imageTopic:'Ice geometry / front-tracking result', imageCode:'RESEARCH IMAGE 03',
+    imageCaption:'Schematic illustration of multi-step leading-edge ice accretion fronts, normal displacement tracking, and ice shedding.',
     sources:[{label:'2025 Journal of Aircraft paper · DOI',href:'https://doi.org/10.2514/1.C037933'}],
     relatedPublications:['Three-Dimensional Front-Tracking Technique for Multistep Simulations of Aircraft Icing','A Novel Method for Robust and Efficient Prediction of Ice Shedding from Rotorcraft Blades']
   },
@@ -65,6 +71,7 @@ export const projects: Project[] = [
     contribution:['Implementation of transition modelling in SU2.', 'Assessment and documentation of numerical/model behaviour.', 'Co-authorship of the AIAA SciTech 2023 paper.'],
     takeaway:'Useful physical models need transparent discretisation, correct coupling, and reproducible validation—not only a nominal model label.',
     imageTopic:'Transition visualization / validation case', imageCode:'RESEARCH IMAGE 04',
+    imageCaption:'Schematic illustration of laminar-to-turbulent boundary-layer evolution and γ–Reθ intermittency transition ramp.',
     sources:[{label:'SU2 transition contribution · PR #1810',href:'https://github.com/su2code/SU2/pull/1810'}],
     relatedPublications:['Implementation of Gamma–ReTheta Transition Model within SU2: Model Validation and Verification']
   },
@@ -78,6 +85,7 @@ export const projects: Project[] = [
     contribution:['Numerical investigation of the DLR LK6E2 airframe.', 'Authorship of the AIAA AVIATION 2026 paper on compressibility corrections.', 'Presentation of work related to NATO AVT-390 at AIAA AVIATION 2024.'],
     takeaway:'The documented studies focus on model sensitivity and the interpretation of RANS predictions rather than treating any single closure as universally valid.',
     imageTopic:'DLR LK6E2 / public CFD result', imageCode:'RESEARCH IMAGE 05',
+    imageCaption:'Schematic illustration of transonic compressibility effects, supersonic pocket (M > 1), and shock-wave boundary-layer interaction.',
     sources:[{label:'Publication list',href:'/publications/'}],
     relatedPublications:['The Influence of Compressibility Corrections on RANS Computations on the DLR LK6E2 Airframe','AVT-390: Outlook on Innovative Simulation Technologies Arising From Analyses of the DLR LK6E2 Airframe']
   }

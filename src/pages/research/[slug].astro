@@ -1,11 +1,26 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ResearchVisual from '../../components/ResearchVisual.astro';
-import { projects } from '../../data/research';
+import { visibleProjects as projects } from '../../data/research';
 export function getStaticPaths() { return projects.map(project => ({ params: { slug: project.slug }, props: { project } })); }
 const { project } = Astro.props;
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ScholarlyArticle',
+  headline: project.title,
+  description: project.short,
+  author: {
+    '@type': 'Person',
+    name: 'Andrea Rausa',
+    url: 'https://rois1995.github.io/',
+    sameAs: 'https://orcid.org/0000-0002-0149-9697',
+  },
+  keywords: project.tags.join(', '),
+  about: project.category,
+  url: `https://rois1995.github.io/research/${project.slug}/`,
+};
 ---
-<Base title={project.title} description={project.short} section="research">
+<Base title={project.title} description={project.short} section="research" jsonLd={articleJsonLd}>
   <div class="page-hero"><div class="container">
     <div class="breadcrumb"><a href="/research/">Research</a> / {project.category}</div>
     <p class="eyebrow">{project.period}</p><h1>{project.title}</h1><p>{project.short}</p>
@@ -25,6 +40,26 @@ const { project } = Astro.props;
       </figure>
       <h2>Scope</h2><ul>{project.scope.map(item => <li>{item}</li>)}</ul>
       <h2>My contributions</h2><ul>{project.contribution.map(item => <li>{item}</li>)}</ul>
+      {project.gallery && project.gallery.length > 0 && (
+        <section class="project-gallery" aria-label="Selected CFD and experimental figures">
+          <h2>Selected results &amp; figures</h2>
+          <div class="gallery-grid">
+            {project.gallery.map((fig, idx) => (
+              <figure class="gallery-item">
+                <button type="button" class="gallery-zoom" data-lightbox-src={fig.src} data-lightbox-alt={fig.alt} data-lightbox-caption={`Fig. ${idx + 2}. ${fig.caption}`} aria-label={`Zoom figure ${idx + 2}`}>
+                  <img src={fig.src} alt={fig.alt} loading="lazy" />
+                </button>
+                <figcaption><strong>Fig. {idx + 2}.</strong> {fig.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <dialog class="figure-lightbox" id="figure-lightbox">
+            <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close figure">✕</button>
+            <img id="lightbox-img" src="" alt="" />
+            <p id="lightbox-caption"></p>
+          </dialog>
+        </section>
+      )}
       <h2>Why this work matters</h2><p>{project.takeaway}</p>
       <div class="note">This page summarizes publicly documented research. Full quantitative datasets, mesh details, and validation figures are available in the linked publications.</div>
     </article>
@@ -39,4 +74,23 @@ const { project } = Astro.props;
     </aside>
   </div></section>
   <section class="section light"><div class="container"><a href="/research/" class="text-link">← Back to all projects</a></div></section>
+  <script is:inline>
+    (() => {
+      const dlg = document.getElementById('figure-lightbox');
+      const img = document.getElementById('lightbox-img');
+      const cap = document.getElementById('lightbox-caption');
+      const closeBtn = document.getElementById('lightbox-close');
+      if (!dlg || !img || !cap) return;
+      document.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('.gallery-zoom') : null;
+        if (!btn) return;
+        img.src = btn.getAttribute('data-lightbox-src') || '';
+        img.alt = btn.getAttribute('data-lightbox-alt') || '';
+        cap.textContent = btn.getAttribute('data-lightbox-caption') || '';
+        dlg.showModal();
+      });
+      if (closeBtn) closeBtn.addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    })();
+  </script>
 </Base>

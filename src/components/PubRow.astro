@@ -1,9 +1,91 @@
 ---
-import type {Publication} from '../data/publications';
-const {pub}=Astro.props as {pub:Publication};
+import type { Publication } from '../data/publications';
+const { pub } = Astro.props as { pub: Publication };
+
+const entryType =
+  pub.type === 'Journal'
+    ? 'article'
+    : pub.type === 'Conference'
+      ? 'inproceedings'
+      : pub.type === 'Book chapter'
+        ? 'incollection'
+        : 'techreport';
+
+const venueField = pub.type === 'Journal' ? 'journal' : pub.type === 'Technical report' ? 'institution' : 'booktitle';
+const firstWord = (pub.title.match(/[A-Za-z0-9]+/) || ['paper'])[0].toLowerCase();
+const firstAuthor = (pub.authors.split(',')[0].trim().split(/\s+/).pop() || 'rausa').toLowerCase().replace(/[^a-z]/g, '');
+const citeKey = `${firstAuthor}${pub.year}${firstWord}`;
+
+const bibLines = [
+  `@${entryType}{${citeKey},`,
+  `  author = {${pub.authors.replace(/,\s*/g, ' and ')}},`,
+  `  title = {{${pub.title}}},`,
+  `  ${venueField} = {${pub.venue}},`,
+  `  year = {${pub.year}}${pub.doi ? ',' : ''}`,
+  ...(pub.doi ? [`  doi = {${pub.doi}}`] : []),
+  `}`,
+];
+const bibtex = bibLines.join('\n');
 ---
-<article class="pub-row" data-search={`${pub.title} ${pub.authors} ${pub.venue} ${pub.year}`.toLowerCase()} data-type={pub.type}>
+<article
+  class="pub-row"
+  data-search={`${pub.title} ${pub.authors} ${pub.venue} ${pub.year}`.toLowerCase()}
+  data-type={pub.type}
+>
   <span class="year">{pub.year}</span>
-  <div><h3>{pub.title}</h3><p>{pub.authors} · {pub.venue}</p></div>
-  {pub.doi ? <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" aria-label={`Read ${pub.title} via DOI`}>DOI ↗</a> : <span class="pub-type" style="font-size:12px;color:var(--copy)">{pub.type}</span>}
+  <div>
+    <h3>{pub.title}</h3>
+    <p>{pub.authors} · {pub.venue}</p>
+  </div>
+  <div class="pub-actions">
+    <button
+      type="button"
+      class="bib-btn"
+      data-bibtex={bibtex}
+      aria-label={`Copy BibTeX citation for ${pub.title}`}
+    >
+      BibTeX
+    </button>
+    {pub.doi ? (
+      <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" aria-label={`Read ${pub.title} via DOI`}>
+        DOI ↗
+      </a>
+    ) : (
+      <span class="pub-type" style="font-size:12px;color:var(--copy)">{pub.type}</span>
+    )}
+  </div>
 </article>
+
+<script is:inline>
+  (() => {
+    if (window.__bibtexBound) return;
+    window.__bibtexBound = true;
+    document.addEventListener('click', async (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('.bib-btn') : null;
+      if (!btn) return;
+      const text = btn.getAttribute('data-bibtex') || '';
+      if (!text) return;
+      const prev = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = 'Copied ✓';
+        btn.classList.add('is-copied');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        btn.textContent = 'Copied ✓';
+        btn.classList.add('is-copied');
+      }
+      setTimeout(() => {
+        btn.textContent = prev || 'BibTeX';
+        btn.classList.remove('is-copied');
+      }, 1800);
+    });
+  })();
+</script>

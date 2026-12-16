@@ -4,8 +4,10 @@ interface Props {
   title: string;
   description: string;
   section?: 'home' | 'research' | 'software' | 'publications' | 'about';
+  ogImage?: string;
+  jsonLd?: Record<string, unknown>;
 }
-const { title, description, section = 'home' } = Astro.props;
+const { title, description, section = 'home', ogImage = '/og-card-v6.png', jsonLd } = Astro.props;
 const links = [
   { name: 'Research', href: '/research/', id: 'research' },
   { name: 'Software', href: '/software/', id: 'software' },
@@ -13,6 +15,38 @@ const links = [
   { name: 'About', href: '/about/', id: 'about' }
 ];
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImageUrl = new URL(ogImage, Astro.site).href;
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Andrea Rausa',
+  jobTitle: 'Postdoctoral Researcher in Aerospace Engineering',
+  affiliation: {
+    '@type': 'Organization',
+    name: 'Politecnico di Milano — Department of Aerospace Science and Technology',
+    url: 'https://www.aero.polimi.it/',
+  },
+  url: 'https://rois1995.github.io/',
+  email: 'mailto:andrea.rausa@polimi.it',
+  knowsAbout: [
+    'Computational Fluid Dynamics',
+    'Aerodynamics',
+    'SU2 Developer',
+    'High-Lift Aerodynamics',
+    'Aircraft Icing',
+    'Laminar–Turbulent Transition',
+    'Turbulence',
+    'RANS',
+    'Compressibility',
+  ],
+  sameAs: [
+    'https://orcid.org/0000-0002-0149-9697',
+    'https://openalex.org/A5035521352',
+    'https://github.com/rois1995',
+    'https://www.linkedin.com/in/andrea-rausa-b129a819a/',
+    'https://aero.polimi.it/it/personale/andrea.rausa',
+  ],
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -20,13 +54,25 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#091925" />
+  <meta name="author" content="Andrea Rausa" />
+  <meta name="keywords" content="Andrea Rausa, Computational Fluid Dynamics, CFD, Aerospace Engineering, Politecnico di Milano, SU2 Developer, High-Lift Aerodynamics, Aircraft Icing, Laminar-Turbulent Transition, Turbulence, RANS, Compressibility" />
   <meta name="description" content={description} />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content={title} />
+  <meta property="og:site_name" content="Andrea Rausa · CFD Research Portfolio" />
+  <meta property="og:title" content={`${title} | Andrea Rausa`} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImageUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={`${title} | Andrea Rausa`} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImageUrl} />
   <link rel="canonical" href={canonical} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />
+  {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   <title>{title} | Andrea Rausa</title>
 </head>
 <body>

@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://rois1995.github.io/sitemap.xml

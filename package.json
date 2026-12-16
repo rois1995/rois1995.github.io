@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro sync && tsc --noEmit"
+    "check": "astro sync && tsc --noEmit",
+    "sync:publications": "node scripts/sync-publications.mjs"
   },
   "dependencies": {
     "astro": "^5.0.0"

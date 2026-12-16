@@ -3,8 +3,8 @@ import Base from '../layouts/Base.astro';
 import ResearchCard from '../components/ResearchCard.astro';
 import PubRow from '../components/PubRow.astro';
 import HeroArt from '../components/HeroArt.astro';
-import {projects} from '../data/research';
-import {publications} from '../data/publications';
+import {visibleProjects as projects} from '../data/research';
+import {publications, publicationsMeta} from '../data/publications';
 import {contributions} from '../data/software';
 ---
 <Base title="Computational Fluid Dynamics & Scientific Software" description="Andrea Rausa is a CFD researcher and SU2 contributor at Politecnico di Milano, working on numerical methods, aerodynamics, and scientific software." section="home">
@@ -18,10 +18,23 @@ import {contributions} from '../data/software';
     </div>
     <HeroArt />
   </div></section>
-  <div class="highlights"><div class="container">
-    <div class="highlight"><span class="sym" aria-hidden="true">⌁</span><span><strong>SU2</strong> open-source contributor</span></div>
-    <div class="highlight"><span class="sym" aria-hidden="true">◇</span><span><strong>2026</strong> Best Contributor Award</span></div>
-    <div class="highlight"><span class="sym" aria-hidden="true">✦</span><span><strong>2026</strong> Best Presentation Award</span></div>
+  <div class="highlights impact-bar"><div class="container impact-grid">
+    <a class="impact-stat" href="/publications/">
+      <strong>{publicationsMeta.worksCount}</strong>
+      <span>Indexed publications <small>OpenAlex · ORCID</small></span>
+    </a>
+    <a class="impact-stat" href={`https://openalex.org/${publicationsMeta.authorId}`} target="_blank" rel="noopener noreferrer">
+      <strong>{publicationsMeta.citedByCount}+</strong>
+      <span>Citations <small>OpenAlex record</small></span>
+    </a>
+    <a class="impact-stat" href="/software/">
+      <strong>SU2</strong>
+      <span>Core contributor <small>2026 Best Contributor</small></span>
+    </a>
+    <a class="impact-stat" href="/publications/#talks">
+      <strong>2026</strong>
+      <span>Best Presentation <small>SU2 Conference</small></span>
+    </a>
   </div></div>
   <section class="section"><div class="container">
     <div class="section-head"><div><p class="section-label">01 / Selected research</p><h2>Aerodynamics, physics,<br>and computation.</h2></div><div><p class="section-intro">Selected published projects, from multifidelity aerodynamic analysis to high-lift prediction, icing, and turbulence modelling.</p><a href="/research/" class="text-link">All research projects ↗</a></div></div>

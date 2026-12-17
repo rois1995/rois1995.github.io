@@ -1,0 +1,187 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+<div class="highlift-wrap icing-wrap" role="img" aria-label={`Interactive multistep icing and ice shedding trajectory for ${title}`}>
+  <svg class="icing-svg" data-icing-svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="ice-bg-dyn" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#091d2c" />
+        <stop offset="100%" stop-color="#12364a" />
+      </linearGradient>
+      <linearGradient id="ice-fill-dyn" gradientUnits="userSpaceOnUse" x1="140" y1="100" x2="300" y2="260">
+        <stop offset="0%" stop-color="#b8f2ff" stop-opacity="0.88" />
+        <stop offset="100%" stop-color="#60c8dc" stop-opacity="0.45" />
+      </linearGradient>
+      <pattern id="ice-grid-dyn" width="30" height="30" patternUnits="userSpaceOnUse">
+        <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#96e4f2" stroke-opacity="0.065" stroke-width="1" />
+      </pattern>
+    </defs>
+
+    <rect width="640" height="360" fill="url(#ice-bg-dyn)" />
+    <rect width="640" height="360" fill="url(#ice-grid-dyn)" />
+
+    <!-- Incoming supercooled droplet trajectories -->
+    <g stroke="#8be4f5" stroke-opacity="0.42" stroke-width="1.3" fill="none" stroke-dasharray="6 5">
+      <path d="M 24 116 Q 112 118 188 134" />
+      <path d="M 24 156 Q 108 158 176 164" />
+      <path d="M 24 196 Q 108 196 174 198" />
+      <path d="M 24 236 Q 112 234 196 226" />
+    </g>
+    <g fill="#b8f2ff">
+      <circle cx="72" cy="119" r="2.6" />
+      <circle cx="118" cy="160" r="2.6" />
+      <circle cx="94" cy="197" r="2.6" />
+      <circle cx="136" cy="231" r="2.6" />
+    </g>
+
+    <!-- Multi-step ice accretion body with single exact fracture cavity on upper horn -->
+    <path d="M 282 106 L 256 105 L 246 122 L 214 121 L 188 134 L 164 134 C 146 146, 138 166, 142 186 C 148 220, 198 250, 286 254 L 306 238 C 234 230, 194 210, 194 180 C 194 148, 234 128, 306 122 Z" fill="url(#ice-fill-dyn)" stroke="#d6f8ff" stroke-width="1.8" />
+
+    <!-- Cavity highlight (fades in as fragment detaches) -->
+    <path data-ice-cavity d="M 164 134 C 180 112, 212 103, 256 105 L 246 122 L 214 121 L 188 134 Z" fill="rgba(244,162,97,0.12)" stroke="#f4a261" stroke-opacity="0" stroke-dasharray="3 3" stroke-width="1.3" />
+
+    <!-- Multi-step accretion fronts t1, t2 -->
+    <path d="M 294 114 C 230 114, 174 138, 166 178 C 166 218, 224 244, 294 246" fill="none" stroke="#8be4f5" stroke-dasharray="4 3" stroke-width="1.3" />
+    <path d="M 304 122 C 244 126, 200 146, 194 180 C 200 214, 244 234, 304 238" fill="none" stroke="#70ddc6" stroke-width="1.6" />
+
+    <!-- Clean airfoil leading edge body -->
+    <path d="M 616 106 C 462 96, 336 108, 248 134 C 204 148, 194 166, 194 180 C 194 196, 206 216, 250 228 C 338 254, 464 264, 616 254 Z" fill="#13384a" stroke="#70ddc6" stroke-width="2.1" />
+
+    <!-- Front-tracking normal displacement vectors -->
+    <g stroke="#ffffff" stroke-opacity="0.8" stroke-width="1.3">
+      <line x1="208" y1="154" x2="178" y2="140" />
+      <line x1="194" y1="180" x2="160" y2="180" />
+      <line x1="210" y1="208" x2="180" y2="224" />
+    </g>
+
+    <!-- Shedding trajectory curve (revealed progressively with scroll) -->
+    <path data-ice-traj d="M 218 118 C 288 64, 392 48, 492 68" fill="none" stroke="#f4a261" stroke-width="1.9" stroke-dasharray="6 5" opacity="0" />
+
+    <!-- Exact matching ice fragment: starts attached (translate 0,0), detaches & flies downstream on scroll -->
+    <g data-ice-fragment transform="translate(0, 0)">
+      <path d="M 164 134 C 180 112, 212 103, 256 105 L 246 122 L 214 121 L 188 134 Z" fill="url(#ice-fill-dyn)" stroke="#d6f8ff" stroke-width="1.8" data-ice-frag-path />
+    </g>
+
+    <!-- Floating label follows fragment -->
+    <text data-ice-label x="210" y="92" fill="#f4a261" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10" opacity="0">SHED FRAGMENT</text>
+
+    <!-- Step labels -->
+    <text x="122" y="136" fill="#d6f8ff" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10">t₃</text>
+    <text x="148" y="122" fill="#8be4f5" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10">t₂</text>
+    <text x="176" y="114" fill="#70ddc6" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10">t₁</text>
+  </svg>
+
+  <div class="highlift-hud highlift-hud-top" aria-hidden="true">
+    <span class="hl-fixed hl-tag">POLI-ICE · SHEDDING</span>
+    <span class="hl-fixed hl-alpha" data-ice-state>ATTACHED</span>
+  </div>
+  <div class="highlift-hud highlift-hud-bottom" aria-hidden="true">
+    <span>03 · ICE SHEDDING</span>
+    <span>SCROLL → DETACH</span>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const svgs = document.querySelectorAll('[data-icing-svg]');
+    if (!svgs.length) return;
+
+    // Cubic Bezier trajectory matching the SVG path M(218,118) C(288,64) (392,48) (492,68)
+    const bezierPt = (t) => {
+      const u = 1 - t;
+      const x = u*u*u*218 + 3*u*u*t*288 + 3*u*t*t*392 + t*t*t*492;
+      const y = u*u*u*118 + 3*u*u*t*64  + 3*u*t*t*48  + t*t*t*68;
+      return [x, y];
+    };
+
+    const instances = Array.from(svgs).map((svg) => {
+      const wrap = svg.closest('.icing-wrap');
+      const traj = svg.querySelector('[data-ice-traj]');
+      const trajLen = traj && traj.getTotalLength ? traj.getTotalLength() : 320;
+      return {
+        svg,
+        frag: svg.querySelector('[data-ice-fragment]'),
+        fragPath: svg.querySelector('[data-ice-frag-path]'),
+        cavity: svg.querySelector('[data-ice-cavity]'),
+        traj,
+        trajLen,
+        label: svg.querySelector('[data-ice-label]'),
+        stateEl: wrap ? wrap.querySelector('[data-ice-state]') : null,
+        lastP: null
+      };
+    });
+
+    const renderInstance = (inst) => {
+      const rect = inst.svg.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+
+      const vh = window.innerHeight || 800;
+      // p = 0 while below lower band (attached), rises to p = 1 as the figure reaches upper-middle viewport
+      const rawP = ((vh * 0.82) - (rect.top + rect.height * 0.5)) / (vh * 0.47);
+      const p = Math.max(0, Math.min(1, rawP));
+
+      if (inst.lastP !== null && Math.abs(p - inst.lastP) < 0.004) return;
+      inst.lastP = p;
+
+      // Smooth ease-in-out detachment
+      const ease = p * p * (3 - 2 * p);
+      const [bx, by] = bezierPt(ease);
+      const dx = bx - 218;
+      const dy = by - 118;
+      const rot = ease * 24;
+
+      if (inst.frag) {
+        inst.frag.setAttribute('transform', `translate(${dx.toFixed(1)}, ${dy.toFixed(1)}) rotate(${rot.toFixed(1)} 210 118)`);
+      }
+      if (inst.fragPath) {
+        inst.fragPath.setAttribute('stroke', ease > 0.05 ? '#f4a261' : '#d6f8ff');
+        inst.fragPath.setAttribute('stroke-opacity', ease > 0.04 ? '1' : '0');
+      }
+      if (inst.cavity) {
+        const cavOp = Math.min(0.85, ease * 2.4);
+        inst.cavity.setAttribute('stroke-opacity', cavOp.toFixed(2));
+        inst.cavity.setAttribute('fill-opacity', (cavOp * 0.85).toFixed(2));
+      }
+      if (inst.traj) {
+        inst.traj.setAttribute('opacity', Math.min(0.9, ease * 2.5).toFixed(2));
+        const vis = inst.trajLen * ease;
+        inst.traj.setAttribute('stroke-dasharray', `${vis.toFixed(1)} ${inst.trajLen.toFixed(1)}`);
+      }
+      if (inst.label) {
+        inst.label.setAttribute('x', (bx - 42).toFixed(1));
+        inst.label.setAttribute('y', (by - 26).toFixed(1));
+        inst.label.setAttribute('opacity', Math.max(0, Math.min(1, (ease - 0.18) * 2.2)).toFixed(2));
+      }
+      if (inst.stateEl) {
+        if (ease < 0.04) {
+          inst.stateEl.textContent = 'ATTACHED';
+        } else {
+          inst.stateEl.textContent = `s/c=${(ease * 1.45).toFixed(2)}`;
+        }
+      }
+    };
+
+    let scheduled = false;
+    const updateAll = () => {
+      scheduled = false;
+      for (const inst of instances) renderInstance(inst);
+    };
+    const schedule = () => {
+      if (!scheduled) {
+        scheduled = true;
+        requestAnimationFrame(updateAll);
+      }
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', () => {
+      for (const inst of instances) inst.lastP = null;
+      schedule();
+    }, { passive: true });
+
+    updateAll();
+  })();
+</script>

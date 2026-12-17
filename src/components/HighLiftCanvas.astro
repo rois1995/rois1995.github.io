@@ -12,8 +12,8 @@ const { title } = Astro.props;
     <span class="hl-fixed hl-cl" data-hl-cl>C<sub>L</sub> = 2.85</span>
   </div>
   <div class="highlift-hud highlift-hud-bottom" aria-hidden="true">
-    <span>02 · MULTI-ELEMENT HIGH-LIFT (LUMPED-VORTEX)</span>
-    <span>SCROLL POSITION → α</span>
+    <span>02 · 30P30N HIGH-LIFT</span>
+    <span>SCROLL → α</span>
   </div>
 </div>
 
@@ -183,9 +183,10 @@ const { title } = Astro.props;
       const rect = canvas.getBoundingClientRect();
       if (rect.width < 10 || rect.height < 10) return;
       const vh = window.innerHeight || 800;
-      const centerOffset = ((rect.top + rect.height * 0.5) - vh * 0.5) / (vh * 0.55);
-      // Map vertical position relative to viewport center -> alpha in [0°, 16°] (centered at +8°)
-      const alphaDeg = Math.max(0, Math.min(16, 8.0 - centerOffset * 8.0));
+      // Vertical offset of canvas center relative to viewport midpoint (-1 top, 0 mid, +1 bottom)
+      const centerOffset = ((rect.top + rect.height * 0.5) - vh * 0.5) / (vh * 0.45);
+      // Center α = 0° at viewport midpoint, sweeping strongly from -18° (bottom) to +22° (top)
+      const alphaDeg = Math.max(-18, Math.min(22, -centerOffset * 20.0));
 
       const w = Math.max(220, Math.round(rect.width));
       const h = Math.max(124, Math.round(rect.height));
@@ -213,7 +214,10 @@ const { title } = Astro.props;
       const alphaRad = (alphaDeg * Math.PI) / 180;
       const { gamma, cl } = solveForAlpha(alphaRad);
 
-      if (alphaEl) alphaEl.textContent = `α = +${alphaDeg.toFixed(1)}°`;
+      if (alphaEl) {
+        const sign = alphaDeg >= 0 ? '+' : '−';
+        alphaEl.textContent = `α = ${sign}${Math.abs(alphaDeg).toFixed(1)}°`;
+      }
       if (clEl) clEl.innerHTML = `C<sub>L</sub> = ${cl.toFixed(2)}`;
 
       // Background gradient & grid
@@ -232,16 +236,52 @@ const { title } = Astro.props;
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
       }
 
-      const scale = Math.min(w / 1.78, h / 0.96);
-      // Center the 30P30N bounding box (x in [-0.13, 1.11], y in [-0.18, 0.09]) cleanly inside the frame
-      const ox = w * 0.5 - 0.49 * scale;
-      const oy = h * 0.48 - 0.045 * scale;
-      const toScreen = (x, y) => [ox + x * scale, oy - y * scale];
+      const scale = Math.min(w / 1.92, h / 1.08);
+      const cosA = Math.cos(alphaRad);
+      const sinA = Math.sin(alphaRad);
+      const pivotX = 0.42;
+      const pivotY = -0.02;
+      const ox = w * 0.50 - pivotX * scale;
+      const oy = h * 0.50 + pivotY * scale;
 
-      // Suction-peak glow over slat & main nose
+      // Wind-tunnel frame transform: freestream horizontal, 30P30N pitches nose-up by +α
+      const bodyToWT = (x, y) => {
+        const dx = x - pivotX;
+        const dy = y - pivotY;
+        return [
+          pivotX + dx * cosA + dy * sinA,
+          pivotY - dx * sinA + dy * cosA
+        ];
+      };
+      const wtToBody = (xw, yw) => {
+        const dx = xw - pivotX;
+        const dy = yw - pivotY;
+        return [
+          pivotX + dx * cosA - dy * sinA,
+          pivotY + dx * sinA + dy * cosA
+        ];
+      };
+      const toScreen = (x, y) => {
+        const [xw, yw] = bodyToWT(x, y);
+        return [ox + xw * scale, oy - yw * scale];
+      };
+
+      // Horizontal α = 0° freestream reference line through pitch pivot
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, oy - pivotY * scale);
+      ctx.lineTo(w, oy - pivotY * scale);
+      ctx.stroke();
+      ctx.restore();
+
+      // Suction-peak glow over slat & main nose (scales with CL)
       const [glowX, glowY] = toScreen(0.18, 0.12);
+      const glowAlpha = Math.max(0.06, Math.min(0.32, 0.08 + cl * 0.055));
       const glow = ctx.createRadialGradient(glowX, glowY, 6, glowX, glowY, scale * 0.55);
-      glow.addColorStop(0, 'rgba(112, 221, 198, 0.22)');
+      glow.addColorStop(0, `rgba(112, 221, 198, ${glowAlpha.toFixed(3)})`);
       glow.addColorStop(1, 'rgba(9, 29, 43, 0)');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, w, h);
@@ -258,14 +298,13 @@ const { title } = Astro.props;
         return [u, v];
       };
 
-      // Trace real Biot-Savart streamlines from upstream (dense coverage on both suction & pressure sides)
-      const seedYs = [-0.78, -0.66, -0.55, -0.45, -0.36, -0.28, -0.20, -0.13, -0.06, 0.00, 0.06, 0.13, 0.21, 0.30, 0.40];
-      const ds = 0.032;
-      const maxSteps = 92;
+      // Trace real Biot-Savart streamlines seeded horizontally upstream in the wind-tunnel frame
+      const seedYwt = [-0.62, -0.52, -0.43, -0.35, -0.27, -0.19, -0.12, -0.05, 0.02, 0.09, 0.16, 0.24, 0.33, 0.43, 0.54];
+      const ds = 0.030;
+      const maxSteps = 104;
 
-      for (let s = 0; s < seedYs.length; s++) {
-        let x = -0.52;
-        let y = seedYs[s] - Math.sin(alphaRad) * 0.34;
+      for (let s = 0; s < seedYwt.length; s++) {
+        let [x, y] = wtToBody(-0.68, seedYwt[s]);
         const pts = [toScreen(x, y)];
         let isSlotJet = false;
 
@@ -276,24 +315,25 @@ const { title } = Astro.props;
           const m2 = Math.hypot(u2, v2) || 1;
           x += (u2 / m2) * ds;
           y += (v2 / m2) * ds;
-          pts.push(toScreen(x, y));
+          const [sx, sy] = toScreen(x, y);
+          pts.push([sx, sy]);
 
           // Highlight streamlines accelerating through slat gap or flap slot
           if ((x > -0.04 && x < 0.03 && y > 0.00 && y < 0.055) ||
               (x > 0.80 && x < 0.88 && y > -0.03 && y < 0.02)) {
             isSlotJet = true;
           }
-          if (x > 1.56 || Math.abs(y) > 0.96) break;
+          if (sx > w + 24 || sy < -40 || sy > h + 40) break;
         }
 
         ctx.beginPath();
         ctx.moveTo(pts[0][0], pts[0][1]);
         for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
         if (isSlotJet) {
-          ctx.strokeStyle = 'rgba(244, 162, 97, 0.84)';
-          ctx.lineWidth = 1.65;
+          ctx.strokeStyle = 'rgba(244, 162, 97, 0.86)';
+          ctx.lineWidth = 1.7;
         } else {
-          ctx.strokeStyle = 'rgba(112, 221, 198, 0.52)';
+          ctx.strokeStyle = 'rgba(112, 221, 198, 0.54)';
           ctx.lineWidth = 1.15;
         }
         ctx.stroke();

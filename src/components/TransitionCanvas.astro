@@ -1,0 +1,330 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+<div class="highlift-wrap transition-wrap" role="img" aria-label={`Interactive laminar-to-turbulent boundary-layer transition visualization for ${title}`}>
+  <canvas class="highlift-canvas" data-transition-canvas width="640" height="360"></canvas>
+  <div class="highlift-hud highlift-hud-top" aria-hidden="true">
+    <span class="hl-fixed hl-tag">γ–Re<sub>θ</sub> · SU2</span>
+    <span class="hl-fixed hl-alpha" data-tr-x>x<sub>tr</sub>/L = 1.00</span>
+    <span class="hl-fixed hl-cl" data-tr-regime>LAMINAR</span>
+  </div>
+  <div class="highlift-hud highlift-hud-bottom" aria-hidden="true">
+    <span>04 · BOUNDARY-LAYER TRANSITION</span>
+    <span>SCROLL → TRANSITION</span>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const canvases = document.querySelectorAll('[data-transition-canvas]');
+    if (!canvases.length) return;
+
+    const instances = Array.from(canvases).map((canvas) => {
+      const wrap = canvas.closest('.transition-wrap');
+      return {
+        canvas,
+        ctx: canvas.getContext('2d'),
+        xEl: wrap ? wrap.querySelector('[data-tr-x]') : null,
+        regEl: wrap ? wrap.querySelector('[data-tr-regime]') : null,
+        lastP: null,
+        lastW: 0,
+        lastH: 0
+      };
+    }).filter((inst) => inst.ctx);
+
+    const renderInstance = (inst) => {
+      const { canvas, ctx, xEl, regEl } = inst;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+
+      const vh = window.innerHeight || 800;
+      // p = 0 (entering from bottom) -> fully laminar (x_tr at right edge)
+      // p = 1 (near viewport center/top) -> transition front marches left to nominal mid-plate position
+      const rawP = ((vh * 0.86) - (rect.top + rect.height * 0.5)) / (vh * 0.42);
+      const p = Math.max(0, Math.min(1, rawP));
+
+      const w = Math.max(220, Math.round(rect.width));
+      const h = Math.max(124, Math.round(rect.height));
+
+      if (
+        inst.lastP !== null &&
+        Math.abs(p - inst.lastP) < 0.004 &&
+        inst.lastW === w &&
+        inst.lastH === h
+      ) {
+        return;
+      }
+      inst.lastP = p;
+      inst.lastW = w;
+      inst.lastH = h;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // Virtual 640x360 coordinate mapping
+      const sx = w / 640;
+      const sy = h / 360;
+      const X = (v) => v * sx;
+      const Y = (v) => v * sy;
+
+      // Plate domain x in [40, 600]; transition midpoint xTr moves from 600 (p=0) to 320 (p=1)
+      const x0 = 40;
+      const xEnd = 600;
+      const wallY = 274;
+      const xTr = xEnd - p * (xEnd - 320);
+      const xTrNorm = (xTr - x0) / (xEnd - x0); // 1.00 -> 0.50
+
+      if (xEl) xEl.innerHTML = `x<sub>tr</sub>/L = ${xTrNorm.toFixed(2)}`;
+      if (regEl) regEl.textContent = p < 0.06 ? 'LAMINAR' : 'TRANSITION';
+
+      // Background & grid
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, '#091d2b');
+      bg.addColorStop(1, '#123546');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(112, 221, 198, 0.065)';
+      ctx.lineWidth = 1;
+      for (let gx = 32; gx < 640; gx += 32) {
+        ctx.beginPath(); ctx.moveTo(X(gx), 0); ctx.lineTo(X(gx), h); ctx.stroke();
+      }
+      for (let gy = 32; gy < 360; gy += 32) {
+        ctx.beginPath(); ctx.moveTo(0, Y(gy)); ctx.lineTo(w, Y(gy)); ctx.stroke();
+      }
+
+      // Smooth intermittency gamma(x) = sigmoid centered at xTr
+      const gammaAt = (x) => {
+        if (p < 0.01) return 0;
+        const z = (x - xTr) / 46;
+        return 1 / (1 + Math.exp(-z));
+      };
+
+      // Boundary-layer thickness delta(x) in virtual px:
+      // Laminar Blasius growth ~ sqrt(x - x0), blending smoothly into turbulent growth downstream of xTr
+      const deltaAt = (x) => {
+        const s = Math.max(0, (x - x0) / (xEnd - x0));
+        const dLam = 62 * Math.sqrt(s);
+        const g = gammaAt(x);
+        const sTurb = Math.max(0, (x - (xTr - 55)) / (xEnd - x0));
+        const dTurbBoost = 152 * Math.pow(sTurb, 0.82);
+        return dLam + g * dTurbBoost;
+      };
+
+      // Fill boundary layer envelope with color gradient shifting with xTr
+      const blGrad = ctx.createLinearGradient(X(x0), 0, X(xEnd), 0);
+      const stopTr = Math.max(0.05, Math.min(0.98, (xTr - x0) / (xEnd - x0)));
+      blGrad.addColorStop(0, 'rgba(112, 221, 198, 0.16)');
+      blGrad.addColorStop(Math.max(0, stopTr - 0.12), 'rgba(112, 221, 198, 0.17)');
+      blGrad.addColorStop(stopTr, 'rgba(244, 162, 97, 0.25)');
+      blGrad.addColorStop(1, p < 0.04 ? 'rgba(112, 221, 198, 0.16)' : 'rgba(231, 111, 81, 0.24)');
+
+      ctx.beginPath();
+      ctx.moveTo(X(x0), Y(wallY));
+      for (let x = x0; x <= xEnd; x += 6) {
+        ctx.lineTo(X(x), Y(wallY - deltaAt(x)));
+      }
+      ctx.lineTo(X(xEnd), Y(wallY));
+      ctx.closePath();
+      ctx.fillStyle = blGrad;
+      ctx.fill();
+
+      // Boundary-layer outer edge stroke
+      ctx.beginPath();
+      for (let x = x0; x <= xEnd; x += 6) {
+        const px = X(x), py = Y(wallY - deltaAt(x));
+        if (x === x0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#70ddc6';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Wall surface
+      ctx.fillStyle = '#184356';
+      ctx.strokeStyle = '#70ddc6';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(X(34), Y(wallY), X(572), Y(12));
+      ctx.strokeRect(X(34), Y(wallY), X(572), Y(12));
+
+      // Helper to draw an exact velocity profile at station xStation
+      // Blends seamlessly from Blasius sin(pi/2 * eta) when gamma=0 to 1/7th power-law eta^(1/7) when gamma=1
+      const drawProfile = (xStation, uMaxPx, color) => {
+        const d = Math.max(26, deltaAt(xStation));
+        const g = gammaAt(xStation);
+        const topY = wallY - d - 16;
+
+        // Vertical axis
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.5;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(X(xStation), Y(wallY));
+        ctx.lineTo(X(xStation), Y(topY));
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Exact profile curve
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        const steps = 24;
+        for (let k = 0; k <= steps; k++) {
+          const eta = k / steps;
+          const uLam = Math.sin((Math.PI * 0.5) * eta);
+          const uTurb = Math.pow(eta, 1 / 7);
+          const u = uLam * (1 - g) + uTurb * g;
+          const px = X(xStation + u * uMaxPx);
+          const py = Y(wallY - eta * d);
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.lineTo(X(xStation + uMaxPx), Y(topY + 2));
+        ctx.stroke();
+
+        // Exact horizontal velocity arrows touching the curve
+        ctx.lineWidth = 1.3;
+        const nArrows = g > 0.5 ? 6 : 4;
+        for (let k = 1; k <= nArrows; k++) {
+          const eta = k / nArrows;
+          const uLam = Math.sin((Math.PI * 0.5) * eta);
+          const uTurb = Math.pow(eta, 1 / 7);
+          const u = uLam * (1 - g) + uTurb * g;
+          const yA = wallY - eta * d;
+          ctx.beginPath();
+          ctx.moveTo(X(xStation), Y(yA));
+          ctx.lineTo(X(xStation + u * uMaxPx), Y(yA));
+          ctx.stroke();
+        }
+      };
+
+      // Upstream laminar station (always laminar)
+      drawProfile(126, 52, '#70ddc6');
+      // Downstream station: starts laminar at p=0 and morphs into full 1/7th turbulent profile as xTr sweeps past!
+      const gDown = gammaAt(464);
+      drawProfile(464, 52 + gDown * 24, gDown > 0.4 ? '#9ef2df' : '#70ddc6');
+
+      // Tollmien-Schlichting instability wave right ahead of xTr
+      if (p > 0.04) {
+        ctx.strokeStyle = '#f4a261';
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        const waveStart = Math.max(170, xTr - 92);
+        const waveEnd = Math.min(585, xTr + 18);
+        for (let wx = waveStart; wx <= waveEnd; wx += 3) {
+          const t = (wx - waveStart) / Math.max(1, waveEnd - waveStart);
+          const amp = (2.5 + 10.5 * t * t) * Math.min(1, p * 3);
+          const wy = wallY - deltaAt(wx) * 0.52 + Math.sin(t * Math.PI * 7) * amp;
+          if (wx === waveStart) ctx.moveTo(X(wx), Y(wy));
+          else ctx.lineTo(X(wx), Y(wy));
+        }
+        ctx.stroke();
+      }
+
+      // Intermittency gamma(x) curve in upper band (y = gammaY0 for gamma=0, y = gammaY1 for gamma=1)
+      // Starts horizontally from the flat-plate leading edge (x0) and runs to the trailing edge (xEnd).
+      // Band is placed slightly lower so labels clear the top HUD pill on compact viewports.
+      const gammaY0 = 140;
+      const gammaY1 = 82;
+      const gammaAmp = gammaY0 - gammaY1;
+      ctx.strokeStyle = '#f4a261';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let x = x0; x <= xEnd; x += 5) {
+        const g = x <= x0 ? 0 : gammaAt(x);
+        const gy = gammaY0 - g * gammaAmp;
+        if (x === x0) ctx.moveTo(X(x), Y(gy));
+        else ctx.lineTo(X(x), Y(gy));
+      }
+      ctx.stroke();
+
+      // Transition midpoint marker on gamma curve
+      if (p > 0.02) {
+        const mX = Math.min(xEnd, xTr);
+        const mY = gammaY0 - gammaAt(mX) * gammaAmp;
+        ctx.beginPath();
+        ctx.arc(X(mX), Y(mY), 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#f4a261';
+        ctx.fill();
+
+        ctx.fillStyle = '#ffd0a8';
+        ctx.font = '600 10px ui-monospace, SFMono-Regular, Consolas, monospace';
+        const lblX = Math.min(430, mX + 12);
+        ctx.fillText('γ–Re_θ TRANSITION', X(lblX), Y(mY - 11));
+      }
+
+      ctx.fillStyle = '#f4a261';
+      ctx.font = '600 10px ui-monospace, SFMono-Regular, Consolas, monospace';
+      ctx.fillText('γ = 0', X(x0 + 6), Y(gammaY0 - 10));
+      if (p > 0.14) {
+        ctx.fillText('γ = 1', X(540), Y(gammaY1 - 9));
+      }
+
+      // Subtle turbulent eddies appearing downstream of xTr
+      const eddies = [
+        { x: 402, y: 224, r: 10 },
+        { x: 432, y: 192, r: 12 },
+        { x: 556, y: 218, r: 11 }
+      ];
+      ctx.strokeStyle = 'rgba(231, 111, 81, 0.58)';
+      ctx.lineWidth = 1.25;
+      for (const ed of eddies) {
+        const vis = Math.max(0, Math.min(1, (ed.x - xTr) / 70));
+        if (vis <= 0.05) continue;
+        ctx.save();
+        ctx.globalAlpha = vis * 0.7;
+        ctx.beginPath();
+        ctx.arc(X(ed.x), Y(ed.y), ed.r * Math.min(sx, sy), 0.3, Math.PI * 1.65);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Zone labels along bottom (kept well separated)
+      ctx.font = '600 10px ui-monospace, SFMono-Regular, Consolas, monospace';
+      ctx.fillStyle = '#9bcad0';
+      ctx.fillText('LAMINAR', X(92), Y(308));
+      if (p > 0.04) {
+        ctx.fillStyle = '#f4a261';
+        const trX = Math.max(250, Math.min(438, xTr - 31));
+        ctx.fillText('TRANSITION', X(trX), Y(308));
+      }
+      if (xTr < 492) {
+        ctx.fillStyle = '#9bcad0';
+        ctx.fillText('TURBULENT', X(514), Y(308));
+      }
+    };
+
+    let scheduled = false;
+    const updateAll = () => {
+      scheduled = false;
+      for (const inst of instances) renderInstance(inst);
+    };
+    const schedule = () => {
+      if (!scheduled) {
+        scheduled = true;
+        requestAnimationFrame(updateAll);
+      }
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', () => {
+      for (const inst of instances) inst.lastP = null;
+      schedule();
+    }, { passive: true });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(schedule);
+      for (const inst of instances) ro.observe(inst.canvas);
+    }
+
+    updateAll();
+  })();
+</script>

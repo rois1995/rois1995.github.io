@@ -1,0 +1,628 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+<div class="highlift-wrap tailplane-wrap" role="img" aria-label={`Interactive 3D swept tailplane and multifidelity CL(alpha, delta) plot for ${title}`}>
+  <canvas class="highlift-canvas" data-tailplane-canvas width="640" height="360"></canvas>
+  <div class="highlift-hud highlift-hud-top" aria-hidden="true">
+    <span class="hl-fixed hl-tag">MONNALISA · 3D SWEPT</span>
+    <span class="hl-fixed hl-alpha" data-tp-delta>δ = +0.0°</span>
+    <span class="hl-fixed hl-cl" data-tp-clmax>C<sub>L,max</sub> = 0.96</span>
+  </div>
+  <div class="highlift-hud highlift-hud-bottom" aria-hidden="true">
+    <span>01 · MULTIFIDELITY TAILPLANE</span>
+    <span>SCROLL → FLAP δ</span>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const canvases = document.querySelectorAll('[data-tailplane-canvas]');
+    if (!canvases.length) return;
+
+    // Reference multifidelity CL(alpha, delta) curves at δ = -35°, 0°, +35°
+    // alpha in degrees from -4° to +18°; piecewise continuous interpolation for intermediate δ
+    const ALPHAS = [-4, -1, 2, 5, 8, 10, 12, 14, 16, 18];
+    const DATA = {
+      '-35': {
+        rans: [-0.68, -0.45, -0.22, 0.00, 0.21, 0.33, 0.43, 0.50, 0.52, 0.47],
+        wt:   [-0.65, -0.43, -0.20, 0.02, 0.19, 0.31, 0.40, 0.47, 0.49, 0.44]
+      },
+      0: {
+        rans: [-0.30, -0.07, 0.16, 0.39, 0.61, 0.74, 0.85, 0.93, 0.96, 0.92],
+        wt:   [-0.29, -0.06, 0.15, 0.38, 0.59, 0.72, 0.82, 0.90, 0.94, 0.89]
+      },
+      '35': {
+        rans: [ 0.48,  0.69, 0.90, 1.09, 1.25, 1.33, 1.38, 1.41, 1.36, 1.27],
+        wt:   [ 0.43,  0.64, 0.84, 1.02, 1.18, 1.26, 1.32, 1.34, 1.28, 1.19]
+      }
+    };
+
+    const interpCurve = (deltaDeg) => {
+      const d = Math.max(-35, Math.min(35, deltaDeg));
+      let lowKey, highKey, t;
+      if (d <= 0) {
+        lowKey = '-35';
+        highKey = '0';
+        t = (d + 35) / 35;
+      } else {
+        lowKey = '0';
+        highKey = '35';
+        t = d / 35;
+      }
+      const rans = ALPHAS.map((_, i) => DATA[lowKey].rans[i] * (1 - t) + DATA[highKey].rans[i] * t);
+      const wt = ALPHAS.map((_, i) => DATA[lowKey].wt[i] * (1 - t) + DATA[highKey].wt[i] * t);
+      return { rans, wt };
+    };
+
+    // 3D perspective projection for the swept tailplane (left side of canvas)
+    // Coordinates: x = chordwise (downstream +), y = spanwise (outboard +), z = vertical (up +)
+    const project3D = (x, y, z, cx, cy, sc) => {
+      const yaw = -0.58;   // rotate around z
+      const pitch = 0.48;  // tilt down from above
+      const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+      const x1 = x * cyaw - y * syaw;
+      const y1 = x * syaw + y * cyaw;
+      const z1 = z;
+
+      const x2 = x1;
+      const y2 = y1 * cp - z1 * sp;
+      const z2 = y1 * sp + z1 * cp;
+
+      const persp = 4.6 / (4.6 - y2 * 0.42);
+      return [cx + x2 * sc * persp, cy - z2 * sc * persp];
+    };
+
+    // Swept tapered tailplane geometry at span station eta in [0, 1]
+    const wingStation = (eta) => {
+      const span = 1.55;
+      const y = eta * span;
+      const xLE = -0.50 + eta * 0.56; // positive sweep
+      const chord = 0.92 - eta * 0.28; // taper
+      const xHinge = xLE + chord * 0.66;
+      return { y, xLE, xHinge, chord };
+    };
+
+    // Symmetric NACA 4-digit thickness distribution: half thickness in world units at chord fraction u in [0,1]
+    const THICK_RATIO = 0.13;
+    const halfThick = (u, chord) => {
+      const x = Math.max(0, Math.min(1, u));
+      const yt = 5 * THICK_RATIO * (
+        0.2969 * Math.sqrt(x) -
+        0.1260 * x -
+        0.3516 * x * x +
+        0.2843 * x * x * x -
+        0.1015 * x * x * x * x
+      );
+      return Math.max(0, yt) * chord;
+    };
+
+    // Sample a smooth section arc between uStart and uEnd (cosine spacing for rounded LE)
+    const sampleProfile = (st, uStart, uEnd, n) => {
+      const pts = [];
+      for (let k = 0; k <= n; k++) {
+        const s = k / n;
+        const u = uStart + (uEnd - uStart) * (0.5 - 0.5 * Math.cos(Math.PI * s));
+        pts.push({
+          u,
+          x: st.xLE + u * st.chord,
+          z: halfThick(u, st.chord)
+        });
+      }
+      return pts;
+    };
+
+    const drawPoly = (ctx, pts, fill, stroke, lw = 1.4) => {
+      if (!pts.length) return;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      }
+    };
+
+    const drawCurve = (ctx, pts, stroke, lw = 1) => {
+      if (!pts.length) return;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw;
+      ctx.stroke();
+    };
+
+    const instances = Array.from(canvases).map((canvas) => {
+      const wrap = canvas.closest('.tailplane-wrap');
+      return {
+        canvas,
+        ctx: canvas.getContext('2d'),
+        deltaEl: wrap ? wrap.querySelector('[data-tp-delta]') : null,
+        clEl: wrap ? wrap.querySelector('[data-tp-clmax]') : null,
+        lastDelta: null,
+        lastW: 0,
+        lastH: 0
+      };
+    }).filter((inst) => inst.ctx);
+
+    const renderInstance = (inst) => {
+      const { canvas, ctx, deltaEl, clEl } = inst;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+
+      const vh = window.innerHeight || 800;
+      // Progress p = 0 when entering from bottom (δ = -35°), p = 1 near upper-middle viewport (δ = +35°)
+      const rawP = ((vh * 0.86) - (rect.top + rect.height * 0.5)) / (vh * 0.60);
+      const p = Math.max(0, Math.min(1, rawP));
+      const deltaDeg = -35 + p * 70;
+
+      const w = Math.max(220, Math.round(rect.width));
+      const h = Math.max(124, Math.round(rect.height));
+
+      if (
+        inst.lastDelta !== null &&
+        Math.abs(deltaDeg - inst.lastDelta) < 0.08 &&
+        inst.lastW === w &&
+        inst.lastH === h
+      ) {
+        return;
+      }
+      inst.lastDelta = deltaDeg;
+      inst.lastW = w;
+      inst.lastH = h;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const { rans, wt } = interpCurve(deltaDeg);
+      const clMax = Math.max(...rans);
+      const deltaSign = deltaDeg >= 0 ? '+' : '−';
+
+      if (deltaEl) deltaEl.textContent = `δ = ${deltaSign}${Math.abs(deltaDeg).toFixed(1)}°`;
+      if (clEl) clEl.innerHTML = `C<sub>L,max</sub> = ${clMax.toFixed(2)}`;
+
+      // Background gradient & technical grid
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, '#0b1f2e');
+      bg.addColorStop(1, '#133447');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(112, 221, 198, 0.065)';
+      ctx.lineWidth = 1;
+      for (let x = 28; x < w; x += 28) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 28; y < h; y += 28) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // =====================================================================
+      // LEFT SIDE: 3D PERSPECTIVE SWEPT TAILPLANE WITH DEFLECTING FLAP
+      // (clipped to its own half so it can never overlap the polar plot)
+      // =====================================================================
+      const compact = w < 480;
+      // Keep the 3D wing fully inside the left half, with a clear gap before the polar panel
+      const wingClipX = Math.round(w * (compact ? 0.49 : 0.535));
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, wingClipX, h);
+      ctx.clip();
+
+      const sc = Math.min(w * 0.20, h * 0.37) * 0.93;
+      const cx = w * (compact ? 0.20 : 0.215);
+      const cy = h * 0.56;
+      const P = (x, y, z) => project3D(x, y, z, cx, cy, sc);
+
+      const root = wingStation(0);
+      const tip = wingStation(1);
+      const uH = 0.66;
+      const dRad = (deltaDeg * Math.PI) / 180;
+
+      // Rotate a point around the hinge line (parallel to y) by δ (positive = TE down)
+      const rotFlap = (st, x, z) => {
+        const dx = x - st.xHinge;
+        return {
+          x: st.xHinge + dx * Math.cos(dRad) + z * Math.sin(dRad),
+          z: -dx * Math.sin(dRad) + z * Math.cos(dRad)
+        };
+      };
+
+      // Smooth sections: main element [0, uH] and flap [uH, 1]
+      const mainRootUp = sampleProfile(root, 0, uH, 18);
+      const mainTipUp = sampleProfile(tip, 0, uH, 18);
+      const mainRootLo = sampleProfile(root, 0, uH, 14).map((q) => ({ ...q, z: -q.z }));
+      const mainTipLo = sampleProfile(tip, 0, uH, 14).map((q) => ({ ...q, z: -q.z }));
+
+      const flapRootUp = sampleProfile(root, uH, 1, 14).map((q) => ({ ...q, ...rotFlap(root, q.x, q.z) }));
+      const flapTipUp = sampleProfile(tip, uH, 1, 14).map((q) => ({ ...q, ...rotFlap(tip, q.x, q.z) }));
+      const flapRootLo = sampleProfile(root, uH, 1, 10).map((q) => ({ ...q, ...rotFlap(root, q.x, -q.z) }));
+      const flapTipLo = sampleProfile(tip, uH, 1, 10).map((q) => ({ ...q, ...rotFlap(tip, q.x, -q.z) }));
+
+      // Subtle symmetry plane at root (y = 0)
+      drawPoly(
+        ctx,
+        [P(-0.72, 0, -0.30), P(0.66, 0, -0.30), P(0.66, 0, 0.28), P(-0.72, 0, 0.28)],
+        'rgba(112, 221, 198, 0.045)',
+        'rgba(112, 221, 198, 0.20)',
+        1
+      );
+
+      // Incoming freestream arrows above the wing
+      ctx.strokeStyle = 'rgba(112, 221, 198, 0.36)';
+      ctx.lineWidth = 1.2;
+      for (const eta of [0.22, 0.55, 0.88]) {
+        const st = wingStation(eta);
+        const a0 = P(st.xLE - 0.46, st.y, 0.15);
+        const a1 = P(st.xLE - 0.10, st.y, 0.15);
+        ctx.beginPath();
+        ctx.moveTo(a0[0], a0[1]);
+        ctx.lineTo(a1[0], a1[1]);
+        ctx.stroke();
+        const ang = Math.atan2(a1[1] - a0[1], a1[0] - a0[0]);
+        ctx.beginPath();
+        ctx.moveTo(a1[0], a1[1]);
+        ctx.lineTo(a1[0] - 6 * Math.cos(ang - 0.45), a1[1] - 6 * Math.sin(ang - 0.45));
+        ctx.moveTo(a1[0], a1[1]);
+        ctx.lineTo(a1[0] - 6 * Math.cos(ang + 0.45), a1[1] - 6 * Math.sin(ang + 0.45));
+        ctx.stroke();
+      }
+
+      // ---- Flap (draw tip face, surfaces, root face) ----
+      // Tip face of flap
+      drawPoly(
+        ctx,
+        [
+          ...flapTipUp.map((q) => P(q.x, tip.y, q.z)),
+          ...flapTipLo.slice().reverse().map((q) => P(q.x, tip.y, q.z))
+        ],
+        '#a9442a',
+        'rgba(255, 208, 168, 0.55)',
+        1.0
+      );
+
+      // Flap top surface (lofted smoothly between root and tip upper arcs)
+      const flapGrad = ctx.createLinearGradient(
+        P(root.xHinge, 0, 0.02)[0], P(root.xHinge, 0, 0.02)[1],
+        P(flapRootUp[flapRootUp.length - 1].x, 0, flapRootUp[flapRootUp.length - 1].z)[0],
+        P(flapRootUp[flapRootUp.length - 1].x, 0, flapRootUp[flapRootUp.length - 1].z)[1]
+      );
+      if (deltaDeg >= 0) {
+        flapGrad.addColorStop(0, '#f4a261');
+        flapGrad.addColorStop(1, '#e76f51');
+      } else {
+        flapGrad.addColorStop(0, '#f7b77f');
+        flapGrad.addColorStop(1, '#d96b4e');
+      }
+      drawPoly(
+        ctx,
+        [
+          ...flapRootUp.map((q) => P(q.x, root.y, q.z)),
+          ...flapTipUp.slice().reverse().map((q) => P(q.x, tip.y, q.z))
+        ],
+        flapGrad,
+        '#ffd0a8',
+        1.45
+      );
+
+      // Flap spanwise rib curves (smooth, sampled across span)
+      for (const frac of [0.18, 0.42, 0.66, 0.86]) {
+        const u = uH + frac * (1 - uH);
+        const curve = [];
+        for (let j = 0; j <= 8; j++) {
+          const eta = j / 8;
+          const st = wingStation(eta);
+          const r = rotFlap(st, st.xLE + u * st.chord, halfThick(u, st.chord));
+          curve.push(P(r.x, st.y, r.z));
+        }
+        drawCurve(ctx, curve, 'rgba(255, 232, 210, 0.28)', 1);
+      }
+
+      // Flap root airfoil section (shows the actual deflection clearly)
+      drawPoly(
+        ctx,
+        [
+          ...flapRootUp.map((q) => P(q.x, root.y, q.z)),
+          ...flapRootLo.slice().reverse().map((q) => P(q.x, root.y, q.z))
+        ],
+        '#c85a3a',
+        '#ffd0a8',
+        1.35
+      );
+
+      // ---- Main swept wing ----
+      // Tip thickness face
+      drawPoly(
+        ctx,
+        [
+          ...mainTipUp.map((q) => P(q.x, tip.y, q.z)),
+          ...mainTipLo.slice().reverse().map((q) => P(q.x, tip.y, q.z))
+        ],
+        '#0f2f40',
+        'rgba(112, 221, 198, 0.55)',
+        1.05
+      );
+
+      // Main wing top surface (lofted smooth upper arcs)
+      const wingGrad = ctx.createLinearGradient(
+        P(root.xLE, 0, 0)[0], P(root.xLE, 0, 0)[1],
+        P(tip.xHinge, tip.y, 0)[0], P(tip.xHinge, tip.y, 0)[1]
+      );
+      wingGrad.addColorStop(0, '#256680');
+      wingGrad.addColorStop(0.55, '#1a4d63');
+      wingGrad.addColorStop(1, '#12384a');
+      drawPoly(
+        ctx,
+        [
+          ...mainRootUp.map((q) => P(q.x, root.y, q.z)),
+          ...mainTipUp.slice().reverse().map((q) => P(q.x, tip.y, q.z))
+        ],
+        wingGrad,
+        '#70ddc6',
+        1.65
+      );
+
+      // Main wing spanwise rib curves
+      for (const uFrac of [0.12, 0.28, 0.44, 0.58]) {
+        const u = uFrac * uH;
+        const curve = [];
+        for (let j = 0; j <= 8; j++) {
+          const eta = j / 8;
+          const st = wingStation(eta);
+          curve.push(P(st.xLE + u * st.chord, st.y, halfThick(u, st.chord)));
+        }
+        drawCurve(ctx, curve, 'rgba(112, 221, 198, 0.26)', 1);
+      }
+
+      // Main wing root airfoil section
+      drawPoly(
+        ctx,
+        [
+          ...mainRootUp.map((q) => P(q.x, root.y, q.z)),
+          ...mainRootLo.slice().reverse().map((q) => P(q.x, root.y, q.z))
+        ],
+        '#164459',
+        '#7ef0d8',
+        1.4
+      );
+
+      // Hinge line seam between main wing and flap
+      drawCurve(
+        ctx,
+        [
+          P(root.xHinge, root.y, halfThick(uH, root.chord)),
+          P(tip.xHinge, tip.y, halfThick(uH, tip.chord))
+        ],
+        '#ffd0a8',
+        1.6
+      );
+
+      // Undeflected flap ghost outline (δ = 0°) when deflected
+      if (Math.abs(deltaDeg) > 1.5) {
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = 'rgba(255, 208, 168, 0.38)';
+        ctx.lineWidth = 1.1;
+        const gRootUp = sampleProfile(root, uH, 1, 8);
+        const gTipUp = sampleProfile(tip, uH, 1, 8);
+        drawCurve(
+          ctx,
+          [
+            P(root.xHinge, root.y, gRootUp[0].z),
+            P(root.xLE + root.chord, root.y, 0)
+          ],
+          'rgba(255, 208, 168, 0.38)',
+          1.1
+        );
+        drawCurve(
+          ctx,
+          [
+            P(tip.xHinge, tip.y, gTipUp[0].z),
+            P(tip.xLE + tip.chord, tip.y, 0)
+          ],
+          'rgba(255, 208, 168, 0.38)',
+          1.1
+        );
+        drawCurve(
+          ctx,
+          [
+            P(root.xLE + root.chord, root.y, 0),
+            P(tip.xLE + tip.chord, tip.y, 0)
+          ],
+          'rgba(255, 208, 168, 0.38)',
+          1.1
+        );
+        ctx.restore();
+      }
+
+      // Deflection angle label just below/above the flap trailing edge
+      const te = rotFlap(root, root.xLE + root.chord, 0);
+      const lblPos = P(te.x + 0.10, root.y, te.z + (deltaDeg >= 0 ? -0.09 : 0.10));
+      ctx.fillStyle = '#f4a261';
+      ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Consolas, monospace';
+      const lblTxt = `δ = ${deltaSign}${Math.abs(deltaDeg).toFixed(0)}°`;
+      const lblW = ctx.measureText(lblTxt).width;
+      const lblX = Math.max(8, Math.min(lblPos[0], wingClipX - 6 - lblW));
+      ctx.fillText(lblTxt, lblX, lblPos[1]);
+
+      ctx.restore(); // end wing clip
+
+      // =====================================================================
+      // RIGHT SIDE: LIVE INTERPOLATED MULTIFIDELITY CL(α, δ) PLOT
+      // =====================================================================
+      const px = Math.round(w * (compact ? 0.515 : 0.56));
+      const py = Math.round(h * 0.15);
+      const pw = Math.round(w * (compact ? 0.465 : 0.40));
+      const ph = Math.round(h * 0.68);
+
+      ctx.fillStyle = 'rgba(9, 26, 38, 0.88)';
+      ctx.strokeStyle = '#2d5a6d';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(px, py, pw, ph, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      const mono = 'ui-monospace, SFMono-Regular, Consolas, monospace';
+      ctx.fillStyle = '#9bcad0';
+      ctx.font = compact
+        ? `600 9px ${mono}`
+        : `600 10px ${mono}`;
+      const plotTitle = compact
+        ? `C_L(α, δ=${deltaSign}${Math.abs(deltaDeg).toFixed(0)}°)`
+        : `C_L(α, δ=${deltaSign}${Math.abs(deltaDeg).toFixed(0)}°) · MULTIFIDELITY`;
+      ctx.fillText(plotTitle, px + (compact ? 9 : 14), py + (compact ? 18 : 22));
+
+      const gx0 = px + (compact ? 23 : 31);
+      const gx1 = px + pw - (compact ? 8 : 13);
+      const gy0 = py + (compact ? 31 : 38);
+      const gy1 = py + ph - (compact ? 27 : 32);
+
+      const CL_MIN = -0.8;
+      const CL_MAX = 1.5;
+      const mapX = (a) => gx0 + ((a - (-4)) / (18 - (-4))) * (gx1 - gx0);
+      const mapY = (cl) => gy1 - ((cl - CL_MIN) / (CL_MAX - CL_MIN)) * (gy1 - gy0);
+
+      // Horizontal grid & CL ticks
+      ctx.strokeStyle = 'rgba(112, 221, 198, 0.12)';
+      ctx.lineWidth = 1;
+      for (const clTick of [-0.5, 0, 0.5, 1.0]) {
+        const yT = mapY(clTick);
+        ctx.beginPath(); ctx.moveTo(gx0, yT); ctx.lineTo(gx1, yT); ctx.stroke();
+        ctx.fillStyle = '#6f9aaa';
+        ctx.font = `${compact ? 8 : 9}px ${mono}`;
+        ctx.fillText(clTick.toFixed(1), px + (compact ? 4 : 7), yT + 3);
+      }
+
+      // Axes
+      ctx.strokeStyle = '#4f7c8e';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(gx0, gy0);
+      ctx.lineTo(gx0, gy1);
+      ctx.lineTo(gx1, gy1);
+      ctx.stroke();
+
+      // Dashed reference curve at δ = 0°
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(112, 221, 198, 0.30)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ALPHAS.forEach((a, i) => {
+        const sx = mapX(a), sy = mapY(DATA['0'].rans[i]);
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Live interpolated RANS curve (smooth teal)
+      ctx.strokeStyle = '#70ddc6';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ALPHAS.forEach((a, i) => {
+        const sx = mapX(a), sy = mapY(rans[i]);
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      });
+      ctx.stroke();
+
+      // Live interpolated Wind Tunnel experimental points (orange circles)
+      for (let i = 0; i < ALPHAS.length; i++) {
+        const sx = mapX(ALPHAS[i]);
+        const sy = mapY(wt[i]);
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3.4, 0, Math.PI * 2);
+        ctx.fillStyle = '#f4a261';
+        ctx.fill();
+        ctx.strokeStyle = '#091a26';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+
+      // Legend at bottom of plot (dashed δ=0 baseline + RANS + WT), laid out sequentially
+      const legY = py + ph - (compact ? 10 : 12);
+      const legFont = `${compact ? 8 : 9}px ${mono}`;
+      const legText = '#b7d8de';
+      const symW = compact ? 9 : 13;
+      const gapAfterSym = compact ? 3 : 4;
+      const gapAfterTxt = compact ? 8 : 11;
+      ctx.font = legFont;
+
+      let lx = gx0;
+      // δ = 0 dashed reference
+      ctx.save();
+      ctx.strokeStyle = '#9fb9c2';
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([3, 2.5]);
+      ctx.beginPath();
+      ctx.moveTo(lx, legY - 3);
+      ctx.lineTo(lx + symW, legY - 3);
+      ctx.stroke();
+      ctx.restore();
+      lx += symW + gapAfterSym;
+      const dLabel = compact ? 'δ=0' : 'δ=0 ref';
+      ctx.fillStyle = legText;
+      ctx.fillText(dLabel, lx, legY);
+      lx += ctx.measureText(dLabel).width + gapAfterTxt;
+      // RANS curve
+      ctx.strokeStyle = '#70ddc6';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(lx, legY - 3); ctx.lineTo(lx + symW, legY - 3); ctx.stroke();
+      lx += symW + gapAfterSym;
+      ctx.fillStyle = legText;
+      ctx.fillText('RANS', lx, legY);
+      lx += ctx.measureText('RANS').width + gapAfterTxt;
+      // WT markers
+      ctx.beginPath();
+      ctx.arc(lx + (compact ? 2.4 : 2.8), legY - 3, compact ? 2.2 : 2.6, 0, Math.PI * 2);
+      ctx.fillStyle = '#f4a261';
+      ctx.fill();
+      lx += compact ? 6.5 : 7.5;
+      ctx.fillStyle = legText;
+      ctx.fillText('WT', lx, legY);
+    };
+
+    let scheduled = false;
+    const updateAll = () => {
+      scheduled = false;
+      for (const inst of instances) renderInstance(inst);
+    };
+    const schedule = () => {
+      if (!scheduled) {
+        scheduled = true;
+        requestAnimationFrame(updateAll);
+      }
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', () => {
+      for (const inst of instances) inst.lastDelta = null;
+      schedule();
+    }, { passive: true });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(schedule);
+      for (const inst of instances) ro.observe(inst.canvas);
+    }
+
+    updateAll();
+  })();
+</script>

@@ -458,13 +458,24 @@
     // =========================================================================
     let isDragging = false;
     let isHovering = false;
-    let dragStartY = 0;
-    let dragStartAlpha = alphaDeg;
+    let prevPointerAngle = null;
+
+    const pointerAngleAroundPivot = (e) => {
+      const rect = flowCanvas.getBoundingClientRect();
+      const w = rect.width || 1;
+      const h = rect.height || 1;
+      const scale = Math.min(w / (X_MAX - X_MIN), h / 1.95);
+      const pivotScreenX = w * 0.30 + PIVOT_X * scale;
+      const pivotScreenY = h * 0.52 - PIVOT_Y * scale;
+      const dx = (e.clientX - rect.left) - pivotScreenX;
+      const dy = (e.clientY - rect.top) - pivotScreenY;
+      if (Math.hypot(dx, dy) < 10) return null;
+      return Math.atan2(dy, dx);
+    };
 
     flowCanvas.addEventListener('pointerdown', (e) => {
       isDragging = true;
-      dragStartY = e.clientY;
-      dragStartAlpha = targetAlphaDeg;
+      prevPointerAngle = pointerAngleAroundPivot(e);
       flowCanvas.setPointerCapture(e.pointerId);
       flowCanvas.classList.add('dragging');
     });
@@ -472,12 +483,25 @@
     flowCanvas.addEventListener('pointermove', (e) => {
       isHovering = true;
       if (!isDragging) return;
-      const dy = e.clientY - dragStartY;
-      targetAlphaDeg = Math.max(ALPHA_MIN_DEG, Math.min(ALPHA_MAX_DEG, dragStartAlpha - dy * 0.16));
+      const ang = pointerAngleAroundPivot(e);
+      if (ang === null) return;
+      if (prevPointerAngle === null) {
+        prevPointerAngle = ang;
+        return;
+      }
+      let delta = ang - prevPointerAngle;
+      if (delta > Math.PI) delta -= 2 * Math.PI;
+      if (delta < -Math.PI) delta += 2 * Math.PI;
+      prevPointerAngle = ang;
+      targetAlphaDeg = Math.max(
+        ALPHA_MIN_DEG,
+        Math.min(ALPHA_MAX_DEG, targetAlphaDeg + (delta * 180) / Math.PI)
+      );
     });
 
     const endDrag = () => {
       isDragging = false;
+      prevPointerAngle = null;
       flowCanvas.classList.remove('dragging');
     };
     flowCanvas.addEventListener('pointerup', endDrag);

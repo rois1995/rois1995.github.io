@@ -62,6 +62,10 @@
 .hl-tag{color:#dff7f2;font-weight:700}
 .hl-alpha{width:9.5ch;text-align:right;color:var(--mint)}
 .hl-cl{width:9.5ch;text-align:right;color:#f4a261}
+.tailplane-wrap .hl-alpha{width:12ch}
+.tailplane-wrap .hl-cl{width:14ch}
+.icing-wrap .hl-cl,.transition-wrap .hl-cl{width:12.5ch}
+.transition-wrap .hl-alpha{width:14ch}
 .research-visual.compact .hl-tag{display:none}
 .research-visual.compact .highlift-hud-bottom span:first-child{overflow:hidden;text-overflow:ellipsis;max-width:62%}
 

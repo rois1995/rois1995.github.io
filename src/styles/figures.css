@@ -181,6 +181,17 @@
   color: #e5f5f3; font-size: 14px; cursor: pointer;
 }
 .lightbox-close:hover { border-color: var(--mint); }
+.lightbox-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; z-index: 2;
+  border-radius: 3px;
+  border: 1px solid rgba(112, 221, 198, .35);
+  background: rgba(12, 34, 48, .92);
+  color: #e5f5f3; font-size: 16px; line-height: 1; cursor: pointer;
+}
+.lightbox-nav:hover { border-color: var(--mint); }
+.lightbox-prev { left: 12px; }
+.lightbox-next { right: 12px; }
 
 /* ---------- Figure responsive ---------- */
 @media (max-width: 960px) {

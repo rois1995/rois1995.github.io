@@ -1,33 +1,12 @@
 ---
 import type { Publication } from '../data/publications';
+import { pubAnchorId, toBibtex } from '../lib/bibtex';
 const { pub } = Astro.props as { pub: Publication };
 
-const entryType =
-  pub.type === 'Journal'
-    ? 'article'
-    : pub.type === 'Conference'
-      ? 'inproceedings'
-      : pub.type === 'Book chapter'
-        ? 'incollection'
-        : 'techreport';
-
-const venueField = pub.type === 'Journal' ? 'journal' : pub.type === 'Technical report' ? 'institution' : 'booktitle';
-const firstWord = (pub.title.match(/[A-Za-z0-9]+/) || ['paper'])[0].toLowerCase();
-const firstAuthor = (pub.authors.split(',')[0].trim().split(/\s+/).pop() || 'rausa').toLowerCase().replace(/[^a-z]/g, '');
-const citeKey = `${firstAuthor}${pub.year}${firstWord}`;
-
-const bibLines = [
-  `@${entryType}{${citeKey},`,
-  `  author = {${pub.authors.replace(/,\s*/g, ' and ')}},`,
-  `  title = {{${pub.title}}},`,
-  `  ${venueField} = {${pub.venue}},`,
-  `  year = {${pub.year}}${pub.doi ? ',' : ''}`,
-  ...(pub.doi ? [`  doi = {${pub.doi}}`] : []),
-  `}`,
-];
-const bibtex = bibLines.join('\n');
+const bibtex = toBibtex(pub);
 ---
 <article
+  id={pubAnchorId(pub.title)}
   class="pub-row"
   data-search={`${pub.title} ${pub.authors} ${pub.venue} ${pub.year}`.toLowerCase()}
   data-type={pub.type}

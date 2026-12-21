@@ -58,12 +58,12 @@ export const projects: Project[] = [
         caption: 'Wind-tunnel surface oil-flow visualization on the swept tailplane at α = 14°, δ = 34°, the measured deflection closest to maximum lift; the streaks over the control surface mark the onset of separation (AIAA Journal, 2026).',
       },
       {
-        src: '/images/research/tailplane-coefficients.png',
+        src: '/images/research/tailplane-coefficients.webp',
         alt: 'Lift, drag and pitching-moment coefficients against incidence for control deflections from 0 to 35 degrees, comparing wind tunnel, RANS and DUST lifting-line results',
         caption: 'Lift, drag and pitching-moment coefficients against incidence for δ = 0°, 10°, 20°, 30° and 34°/35°, comparing wind-tunnel measurements with 3D RANS and DUST lifting-line predictions (AIAA Journal, 2026).',
       },
       {
-        src: '/images/research/tailplane-refplan-cl.jpg',
+        src: '/images/research/tailplane-refplan-cl.webp',
         alt: 'RANS suction-side lift-coefficient density with skin-friction lines on the reference swept tailplane at alpha -12 degrees and delta 20 degrees',
         caption: 'RANS suction-side lift-coefficient density and skin-friction lines on the reference swept tailplane at α = −12°, δ = 20°, with a labelled C_L scale from −1.00 to 1.00 (AIAA Journal, 2026).',
       },
@@ -104,22 +104,22 @@ export const projects: Project[] = [
     imageCaption: 'The 30P30N three-element airfoil in a coupled lumped-vortex solution. Scroll to change incidence; the slat and flap wakes follow the potential flow.',
     gallery: [
       {
-        src: '/images/research/hlpw5-flow-1.jpg',
+        src: '/images/research/hlpw5-flow-1.webp',
         alt: 'SU2 high-lift flow-field solution from the Fifth AIAA High Lift Prediction Workshop',
         caption: 'SU2 RANS flow-field solution for the HLPW-5 high-lift benchmark, illustrating aerodynamic loading and multi-element flow interaction.',
       },
       {
-        src: '/images/research/hlpw5-flow-2.png',
+        src: '/images/research/hlpw5-flow-2.webp',
         alt: 'SU2 surface-flow topology and near-stall separation patterns for HLPW-5',
         caption: 'Surface-flow topology and near-stall separation structures computed with SU2 under the SA-NEG-QCR2000-R formulation.',
       },
       {
-        src: '/images/research/hlpw5-tc21-coefficients.png',
+        src: '/images/research/hlpw5-tc21-coefficients.webp',
         alt: 'Lift, drag and pitching-moment coefficients against angle of attack for test case 2.1 (CRM-HL-WBHV), comparing SU2 grid levels with other workshop participants',
         caption: 'Test case 2.1 (CRM-HL-WBHV): C_L, C_D and C_M against angle of attack from the three SU2 grid levels (R005.1 coarse to fine, R005.2 coarse to fine) compared with the other HLPW-5 participants (AIAA SciTech 2025, Fig. 11).',
       },
       {
-        src: '/images/research/hlpw5-flow-4.png',
+        src: '/images/research/hlpw5-flow-4.webp',
         alt: 'SU2 numerical visualization for the HLPW-5 and HiFi-CFD verification study',
         caption: 'Numerical flow visualization from the combined HLPW-5 and HiFi-CFD 2024 verification study using SU2.',
       },
@@ -158,12 +158,12 @@ export const projects: Project[] = [
     imageCaption: 'Ice growing on a blade leading edge; scroll forward to shed the fragment, which leaves along a free-flight trajectory.',
     gallery: [
       {
-        src: '/images/research/icing-sae-fig1.jpg',
+        src: '/images/research/icing-sae-fig1.webp',
         alt: 'Multi-physics ice shedding simulation setup on the NREL 5 MW reference wind turbine blade',
         caption: 'Quasi-3D multi-step ice accretion and blade-chunk segmentation setup for the NREL 5 MW reference wind-turbine shedding study (SAE Technical Paper, 2023).',
       },
       {
-        src: '/images/research/icing-sae-fig3.png',
+        src: '/images/research/icing-sae-fig3.webp',
         alt: 'Post-shedding wind-turbine ice distribution showing detached and retained regions',
         caption: 'Wind-turbine ice shedding solution illustrating regions of zero adhesive force after iterative cutting and residual ice retained on the blade (SAE Technical Paper, 2023).',
       },
@@ -214,12 +214,12 @@ export const projects: Project[] = [
         caption: '2D Eppler E387 drag polar (C_L–C_D, L2Roe scheme) comparing SU2 Langtry–Menter γ–Reθ (SA and SST) and Bas–Cakmakcioglu transition models against fully turbulent simulations and experimental data (AIAA SciTech 2023).',
       },
       {
-        src: '/images/research/transition-sph_154.jpg',
+        src: '/images/research/transition-sph_154.webp',
         alt: '3D Prolate Spheroid skin-friction and crossflow transition visualization computed with SU2',
         caption: 'Skin-friction coefficient distribution on the 3D DFVLR/DLR Prolate Spheroid (Ultra-Fine mesh) computed with SU2 γ–Reθ + crossflow extensions (AIAA SciTech 2023, Fig. 11).',
       },
       {
-        src: '/images/research/transition-sickle-cf-caseC.png',
+        src: '/images/research/transition-sickle-cf-caseC.webp',
         alt: 'Sickle-wing skin-friction coefficient distribution for Case C computed with the SU2 SA-LM2015 transition model, with markers along the experimental transition line',
         caption: 'Sickle-wing skin-friction coefficient distribution for Case C from the SA-LM2015 model, with markers along the experimental transition line; the left half is the lower surface and the right half the upper surface (AIAA SciTech 2023, Fig. 19a).',
       },

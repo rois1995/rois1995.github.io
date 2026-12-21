@@ -30,7 +30,7 @@ export const projects: Project[] = [
   {
     slug: 'tailplane-aerodynamics',
     title: 'Multifidelity tailplane aerodynamics',
-    short: 'Multi-fidelity numerical–experimental investigation of swept tailplanes with full-span control surfaces, pre-stall nonlinearities, and 3D load redistribution.',
+    short: 'Wind-tunnel tests, nonlinear lifting-line predictions and 3D RANS on swept tailplanes with full-span control surfaces, including large deflections before stall.',
     category: 'Aerodynamics',
     tags: ['RANS', 'Lifting-Line', 'Wind Tunnel', 'MONNALISA'],
     period: 'Published · 2022–2026',
@@ -50,22 +50,22 @@ export const projects: Project[] = [
       'While reduced-order lifting-line models capture attached and weakly nonlinear lift trends, large control-surface deflections induce 3D separation and spanwise load redistribution that strongly alter pitching moment and control effectiveness—requiring high-fidelity RANS and wind-tunnel data to bound model validity.',
     imageTopic: 'Swept tailplane with full-span control surface and multifidelity lift comparison',
     imageCode: '01 · TAILPLANE',
-    imageCaption: 'Conceptual schematic of the swept tailplane configuration with full-span trailing-edge control surface and multifidelity aerodynamic comparison.',
+    imageCaption: 'Swept tailplane with a full-span control surface (left) and lift curve against incidence (right); the dashed line is the δ = 0° reference. Scroll to deflect the flap between −35° and +35°.',
     gallery: [
       {
-        src: '/images/research/tailplane-windtunnel.jpg',
-        alt: 'Reference semispan tailplane installed vertically above the wind tunnel dummy floor',
-        caption: 'Reference semispan tailplane installed vertically above the wind-tunnel dummy floor during the MONNALISA experimental campaign.',
+        src: '/images/research/tailplane-oilflow-aoa14.jpg',
+        alt: 'Wind-tunnel surface oil-flow visualization on the swept tailplane at alpha 14 degrees and delta 34 degrees',
+        caption: 'Wind-tunnel surface oil-flow visualization on the swept tailplane at α = 14°, δ = 34°, the measured deflection closest to maximum lift; the streaks over the control surface mark the onset of separation (AIAA Journal, 2026).',
       },
       {
-        src: '/images/research/tailplane-rans-aoa14.jpg',
-        alt: 'RANS suction-side flow topology and aerodynamic loading on the swept tailplane at alpha 14 degrees and delta -34 degrees',
-        caption: 'RANS suction-side flow topology at α = 14°, δ = −34°, highlighting extensive control-surface separation and 3D spanwise flow structures prior to global stall.',
+        src: '/images/research/tailplane-coefficients.png',
+        alt: 'Lift, drag and pitching-moment coefficients against incidence for control deflections from 0 to 35 degrees, comparing wind tunnel, RANS and DUST lifting-line results',
+        caption: 'Lift, drag and pitching-moment coefficients against incidence for δ = 0°, 10°, 20°, 30° and 34°/35°, comparing wind-tunnel measurements with 3D RANS and DUST lifting-line predictions (AIAA Journal, 2026).',
       },
       {
-        src: '/images/research/tailplane-negsweep-cl.jpg',
-        alt: 'RANS suction-side lift-coefficient density with skin-friction lines on the negative-sweep tailplane',
-        caption: 'RANS suction-side lift-coefficient density and skin-friction lines on the negative-sweep configuration (α = −2°, δ = 20°), illustrating how sweep direction reshapes 3D load redistribution.',
+        src: '/images/research/tailplane-refplan-cl.jpg',
+        alt: 'RANS suction-side lift-coefficient density with skin-friction lines on the reference swept tailplane at alpha -12 degrees and delta 20 degrees',
+        caption: 'RANS suction-side lift-coefficient density and skin-friction lines on the reference swept tailplane at α = −12°, δ = 20°, with a labelled C_L scale from −1.00 to 1.00 (AIAA Journal, 2026).',
       },
     ],
     sources: [
@@ -81,7 +81,7 @@ export const projects: Project[] = [
   {
     slug: 'high-lift-prediction',
     title: 'High-lift prediction & CFD verification',
-    short: 'SU2 fixed-grid RANS predictions and code-verification benchmarks for the 5th AIAA High Lift Prediction Workshop (HLPW-5) and HiFi-CFD 2024.',
+    short: 'SU2 fixed-grid RANS predictions for the 5th AIAA High Lift Prediction Workshop and the HiFi-CFD 2024 code-verification benchmark.',
     category: 'High-Lift CFD',
     tags: ['SU2', 'HLPW-5', 'HiFi-CFD', 'SA-NEG-QCR2000-R'],
     period: 'Published · 2025–2026',
@@ -101,7 +101,7 @@ export const projects: Project[] = [
       'Pairing formal code verification (HiFi-CFD) with complex high-lift validation (HLPW-5) exposes which discrepancies stem from solver numerics versus physical turbulence modelling—strengthening SU2 reliability on large industrial-grade meshes.',
     imageTopic: 'Interactive 30P30N multi-element high-lift airfoil solved via coupled lumped-vortex method',
     imageCode: '02 · HIGH-LIFT',
-    imageCaption: 'Interactive 30P30N 3-element high-lift airfoil solved with a coupled 16-panel lumped-vortex method; freestream incidence responds to scroll position.',
+    imageCaption: 'The 30P30N three-element airfoil in a coupled lumped-vortex solution. Scroll to change incidence; the slat and flap wakes follow the potential flow.',
     gallery: [
       {
         src: '/images/research/hlpw5-flow-1.jpg',
@@ -114,9 +114,9 @@ export const projects: Project[] = [
         caption: 'Surface-flow topology and near-stall separation structures computed with SU2 under the SA-NEG-QCR2000-R formulation.',
       },
       {
-        src: '/images/research/hlpw5-flow-3.png',
-        alt: 'SU2 high-lift configuration flow field during grid-refinement and model-sensitivity assessment',
-        caption: 'High-lift flow-field comparison evaluating sensitivity to grid resolution and turbulence-model closure near maximum lift.',
+        src: '/images/research/hlpw5-tc21-coefficients.png',
+        alt: 'Lift, drag and pitching-moment coefficients against angle of attack for test case 2.1 (CRM-HL-WBHV), comparing SU2 grid levels with other workshop participants',
+        caption: 'Test case 2.1 (CRM-HL-WBHV): C_L, C_D and C_M against angle of attack from the three SU2 grid levels (R005.1 coarse to fine, R005.2 coarse to fine) compared with the other HLPW-5 participants (AIAA SciTech 2025, Fig. 11).',
       },
       {
         src: '/images/research/hlpw5-flow-4.png',
@@ -135,7 +135,7 @@ export const projects: Project[] = [
   {
     slug: 'aircraft-icing',
     title: 'Aircraft & wind-turbine icing and shedding',
-    short: 'Multi-step 3D front-tracking ice accretion (PoliMIce) and coupled aerodynamic–structural ice shedding for rotorcraft and the NREL 5 MW wind turbine.',
+    short: 'Multi-step 3D front-tracking ice accretion in PoliMIce and a coupled aerodynamic–structural model for ice shedding on rotorcraft and wind-turbine blades.',
     category: 'Multiphysics',
     tags: ['Icing', 'Ice Shedding', 'Front-Tracking', 'NREL 5 MW'],
     period: 'Published · 2021–2025',
@@ -155,7 +155,7 @@ export const projects: Project[] = [
       'Coupling accurate multi-step ice-shape evolution with iterative structural fracture modelling provides a robust, computationally tractable tool for safety assessment and future optimization of de-icing systems on both aircraft and wind turbines.',
     imageTopic: 'Multi-step leading-edge ice accretion fronts and coupled ice shedding',
     imageCode: '03 · ICING',
-    imageCaption: 'Schematic illustration of multi-step leading-edge ice accretion fronts, normal displacement tracking, and fracture-consistent ice shedding.',
+    imageCaption: 'Ice growing on a blade leading edge; scroll forward to shed the fragment, which leaves along a free-flight trajectory.',
     gallery: [
       {
         src: '/images/research/icing-sae-fig1.jpg',
@@ -163,14 +163,14 @@ export const projects: Project[] = [
         caption: 'Quasi-3D multi-step ice accretion and blade-chunk segmentation setup for the NREL 5 MW reference wind-turbine shedding study (SAE Technical Paper, 2023).',
       },
       {
-        src: '/images/research/icing-sae-fig2.png',
-        alt: 'Iterative ice-cutting and fracture progression along the wind turbine blade',
-        caption: 'Iterative blade-normal cutting and adhesive/cohesive failure progression under combined centrifugal and aerodynamic loads (SAE Technical Paper, 2023).',
-      },
-      {
         src: '/images/research/icing-sae-fig3.png',
         alt: 'Post-shedding wind-turbine ice distribution showing detached and retained regions',
         caption: 'Wind-turbine ice shedding solution illustrating regions of zero adhesive force after iterative cutting and residual ice retained on the blade (SAE Technical Paper, 2023).',
+      },
+      {
+        src: '/images/research/icing-sae-iceshapes.png',
+        alt: 'Non-dimensional ice shapes accreted on blade sections A to E compared with reference airfoil profiles',
+        caption: 'Non-dimensional ice shapes obtained on blade sections A–E compared with the NACA 64₃-618 and DU reference profiles (SAE Technical Paper, 2023, Fig. 8).',
       },
     ],
     sources: [
@@ -186,7 +186,7 @@ export const projects: Project[] = [
   {
     slug: 'turbulence-transition',
     title: 'Turbulence & laminar–turbulent transition',
-    short: 'Implementation and validation of the Langtry–Menter γ–Reθ transition model (SA & SST couplings, crossflow extensions) in SU2 across 2D LSBs and 3D swept wings.',
+    short: 'The Langtry–Menter γ–Reθ transition model implemented in SU2 with Spalart–Allmaras and SST couplings, validated on flat plates, the Eppler E387 airfoil and 3D swept wings.',
     category: 'Numerical Modelling',
     tags: ['γ–Reθ', 'SA & SST', 'Crossflow', 'SU2'],
     period: 'Published · 2023–2026',
@@ -206,7 +206,7 @@ export const projects: Project[] = [
       'Providing a verified γ–Reθ implementation coupled to both SA and SST—with 3D crossflow capability—directly inside SU2 enables reproducible transition-sensitive CFD studies from canonical airfoils to complex 3D swept wings.',
     imageTopic: 'Laminar-to-turbulent boundary-layer velocity profiles and γ–Reθ transition ramp',
     imageCode: '04 · TRANSITION',
-    imageCaption: 'Schematic illustration of laminar Blasius vs. turbulent 1/7th power-law boundary-layer velocity profiles and the γ–Reθ intermittency transition ramp.',
+    imageCaption: 'Boundary-layer growth along a flat plate and the intermittency curve γ(x) drawn from the leading edge. Scroll to move the transition front toward x_tr/L = 0.50.',
     gallery: [
       {
         src: '/images/research/transition-e387-polar-v2.svg',
@@ -219,9 +219,9 @@ export const projects: Project[] = [
         caption: 'Skin-friction coefficient distribution on the 3D DFVLR/DLR Prolate Spheroid (Ultra-Fine mesh) computed with SU2 γ–Reθ + crossflow extensions (AIAA SciTech 2023, Fig. 11).',
       },
       {
-        src: '/images/research/transition-t2.jpg',
-        alt: '3D TU Braunschweig Sickle Wing crossflow transition computed with SU2 γ–Reθ model',
-        caption: 'Surface skin-friction and crossflow-dominated transition front on the 3D TU Braunschweig Sickle Wing computed with SU2 (AIAA SciTech 2023).',
+        src: '/images/research/transition-sickle-cf-caseC.png',
+        alt: 'Sickle-wing skin-friction coefficient distribution for Case C computed with the SU2 SA-LM2015 transition model, with markers along the experimental transition line',
+        caption: 'Sickle-wing skin-friction coefficient distribution for Case C from the SA-LM2015 model, with markers along the experimental transition line; the left half is the lower surface and the right half the upper surface (AIAA SciTech 2023, Fig. 19a).',
       },
     ],
     sources: [

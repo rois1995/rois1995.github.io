@@ -21,59 +21,71 @@ const articleJsonLd = {
 };
 ---
 <Base title={project.title} description={project.short} section="research" jsonLd={articleJsonLd}>
-  <div class="page-hero"><div class="container">
-    <div class="breadcrumb"><a href="/research/">Research</a> / {project.category}</div>
-    <p class="eyebrow">{project.period}</p><h1>{project.title}</h1><p>{project.short}</p>
-  </div></div>
-  <section class="section"><div class="container detail-layout">
-    <article class="prose">
-      <h2>Overview</h2><p>{project.introduction}</p>
-      <figure class="research-figure">
-        <ResearchVisual
-          slug={project.slug}
-          title={project.title}
-          category={project.category}
-          imageSrc={project.imageSrc}
-          imageAlt={project.imageAlt}
-        />
-        <figcaption>{project.imageCaption}</figcaption>
-      </figure>
-      <h2>Scope</h2><ul>{project.scope.map(item => <li>{item}</li>)}</ul>
-      <h2>My contributions</h2><ul>{project.contribution.map(item => <li>{item}</li>)}</ul>
-      {project.gallery && project.gallery.length > 0 && (
-        <section class="project-gallery" aria-label="Selected CFD and experimental figures">
-          <h2>Selected results &amp; figures</h2>
-          <div class="gallery-grid">
-            {project.gallery.map((fig, idx) => (
-              <figure class="gallery-item">
-                <button type="button" class="gallery-zoom" data-lightbox-src={fig.src} data-lightbox-alt={fig.alt} data-lightbox-caption={`Fig. ${idx + 2}. ${fig.caption}`} aria-label={`Zoom figure ${idx + 2}`}>
-                  <img src={fig.src} alt={fig.alt} loading="lazy" />
-                </button>
-                <figcaption><strong>Fig. {idx + 2}.</strong> {fig.caption}</figcaption>
-              </figure>
-            ))}
-          </div>
-          <dialog class="figure-lightbox" id="figure-lightbox">
-            <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close figure">✕</button>
-            <img id="lightbox-img" src="" alt="" />
-            <p id="lightbox-caption"></p>
-          </dialog>
-        </section>
-      )}
-      <h2>Why this work matters</h2><p>{project.takeaway}</p>
-      <div class="note">This page summarizes publicly documented research. Full quantitative datasets, mesh details, and validation figures are available in the linked publications.</div>
-    </article>
-    <aside class="detail-aside">
-      <h3>Project information</h3><div class="pills">{project.tags.map(tag => <span class="pill">{tag}</span>)}</div>
-      <small>{project.period}</small>
-      <h3 style="margin-top:29px">Public sources</h3>
-      {project.sources.map(source => <a href={source.href} target={source.href.startsWith('http') ? '_blank' : undefined} rel={source.href.startsWith('http') ? 'noopener noreferrer' : undefined}>{source.label} ↗</a>)}
-      <h3 style="margin-top:29px">Related publications</h3>
-      {project.relatedPublications.map(title => <p style="font-size:13px;color:var(--copy);margin:10px 0">{title}</p>)}
-      <a href="/publications/" style="margin-top:25px">Explore all publications ↗</a>
-    </aside>
-  </div></section>
-  <section class="section light"><div class="container"><a href="/research/" class="text-link">← Back to all projects</a></div></section>
+  <header class="page-head">
+    <div class="container">
+      <div class="breadcrumb"><a href="/research/">Research</a> / {project.category}</div>
+      <p class="page-meta">{project.period}</p>
+      <h1>{project.title}</h1>
+      <p class="lede">{project.short}</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="container detail-layout">
+      <article class="prose">
+        <h2>Overview</h2>
+        <p>{project.introduction}</p>
+        <figure class="research-figure">
+          <ResearchVisual
+            slug={project.slug}
+            title={project.title}
+            imageSrc={project.imageSrc}
+            imageAlt={project.imageAlt}
+          />
+          <figcaption><span class="fig-number">Fig. 1.</span> {project.imageCaption}</figcaption>
+        </figure>
+        <h2>Scope</h2>
+        <ul>{project.scope.map(item => <li>{item}</li>)}</ul>
+        <h2>What I did</h2>
+        <ul>{project.contribution.map(item => <li>{item}</li>)}</ul>
+        {project.gallery && project.gallery.length > 0 && (
+          <section class="project-gallery" aria-label="Selected CFD and experimental figures">
+            <h2>Results &amp; figures</h2>
+            <div class="gallery-grid">
+              {project.gallery.map((fig, idx) => (
+                <figure class="gallery-item">
+                  <button type="button" class="gallery-zoom" data-lightbox-src={fig.src} data-lightbox-alt={fig.alt} data-lightbox-caption={`Fig. ${idx + 2}. ${fig.caption}`} aria-label={`Zoom figure ${idx + 2}`}>
+                    <img src={fig.src} alt={fig.alt} loading="lazy" />
+                  </button>
+                  <figcaption><strong>Fig. {idx + 2}.</strong> {fig.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <dialog class="figure-lightbox" id="figure-lightbox">
+              <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close figure">✕</button>
+              <img id="lightbox-img" src="" alt="" />
+              <p id="lightbox-caption"></p>
+            </dialog>
+          </section>
+        )}
+        <h2>What it shows</h2>
+        <p>{project.takeaway}</p>
+        <div class="note">This page summarizes publicly documented research. Full quantitative datasets, mesh details, and validation figures are available in the linked publications.</div>
+      </article>
+      <aside class="detail-aside">
+        <h3>Methods &amp; tools</h3>
+        <p class="aside-tags">{project.tags.join(' · ')}</p>
+        <span class="aside-period">{project.period}</span>
+        <h3>Sources</h3>
+        {project.sources.map(source => <a href={source.href} target={source.href.startsWith('http') ? '_blank' : undefined} rel={source.href.startsWith('http') ? 'noopener noreferrer' : undefined}>{source.label}</a>)}
+        <h3>Related publications</h3>
+        {project.relatedPublications.map(title => <p class="aside-pub">{title}</p>)}
+        <a class="text-link" href="/publications/">All publications</a>
+      </aside>
+    </div>
+    <div class="container">
+      <p class="section-foot"><a class="text-link" href="/research/">← Back to all projects</a></p>
+    </div>
+  </section>
   <script is:inline>
     (() => {
       const dlg = document.getElementById('figure-lightbox');

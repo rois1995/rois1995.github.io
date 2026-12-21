@@ -3,8 +3,24 @@ import Base from '../../layouts/Base.astro';
 import ResearchCard from '../../components/ResearchCard.astro';
 import { visibleProjects as projects } from '../../data/research';
 ---
-<Base title="Research Projects" description="Selected published research projects in computational aerodynamics, high-lift prediction, icing, and turbulence modelling." section="research">
-  <div class="page-hero"><div class="container"><p class="eyebrow">Research portfolio</p><h1>Selected research.</h1><p>Published work in computational aerodynamics, multiphysics icing, and numerical modelling—linking physical insight with verified CFD workflows.</p></div></div>
-  <section class="section"><div class="container"><div class="card-grid">{projects.map(project => <ResearchCard project={project} />)}</div></div></section>
-  <section class="section light"><div class="container prose"><h2>About the material shown here</h2><p>This section presents completed, publicly documented research rather than ongoing or unpublished investigations. Each project page links directly to its corresponding peer-reviewed publications and public repositories.</p></div></section>
+<Base title="Research" description="Published research in computational aerodynamics, high-lift prediction, aircraft icing and ice shedding, and laminar–turbulent transition modelling." section="research">
+  <header class="page-head">
+    <div class="container">
+      <p class="page-meta">Research</p>
+      <h1>Four problems in computational aerodynamics</h1>
+      <p class="lede">
+        Swept tailplanes, high-lift wings, ice shedding and boundary-layer transition. Each project below is published work;
+        the figures are small interactive models I built to show the dominant physics, not the original data.
+      </p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="container">
+      <div class="project-list">{projects.map(project => <ResearchCard project={project} />)}</div>
+      <p class="note">
+        Only completed, publicly documented projects appear here. Each page links to the peer-reviewed papers and to any public code.
+        Where a reduced-order figure is used, the caption says so; the quantitative results are in the publications.
+      </p>
+    </div>
+  </section>
 </Base>

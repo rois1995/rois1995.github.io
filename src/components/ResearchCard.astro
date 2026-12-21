@@ -2,22 +2,22 @@
 import ResearchVisual from './ResearchVisual.astro';
 import type { Project } from '../data/research';
 const { project, compact = false } = Astro.props as { project: Project; compact?: boolean };
+const period = project.period.replace(/^Published\s*·\s*/, '');
 ---
-<article class="research-card">
-  <a href={`/research/${project.slug}/`} class="card-media-link" aria-hidden="true" tabindex="-1">
+<article class="project">
+  <a href={`/research/${project.slug}/`} class="project-figure" aria-hidden="true" tabindex="-1">
     <ResearchVisual
       slug={project.slug}
       title={project.title}
-      category={project.category}
       compact={compact}
       imageSrc={project.imageSrc}
       imageAlt={project.imageAlt}
     />
   </a>
-  <div class="body">
-    <div class="pills">{project.tags.map(tag => <span class="pill">{tag}</span>)}</div>
+  <div class="project-body">
+    <p class="project-meta">{project.category} · {period}</p>
     <h3><a href={`/research/${project.slug}/`}>{project.title}</a></h3>
-    <p>{project.short}</p>
-    <a href={`/research/${project.slug}/`} class="text-link" aria-label={`Read about ${project.title}`}>Explore project ↗</a>
+    <p class="project-summary">{project.short}</p>
+    <p class="project-tags">{project.tags.join(' · ')}</p>
   </div>
 </article>

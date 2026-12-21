@@ -6,66 +6,49 @@ import { publications, publicationsMeta, conferenceTalks } from '../../data/publ
 const syncedDate = publicationsMeta.syncedAt ? publicationsMeta.syncedAt.slice(0, 10) : '—';
 const orcidUrl = `https://orcid.org/${publicationsMeta.orcid}`;
 const openAlexUrl = `https://openalex.org/${publicationsMeta.authorId}`;
-const ghActionUrl = 'https://github.com/rois1995/rois1995.github.io/actions/workflows/sync-publications.yml';
 ---
 <Base
   title="Publications"
   description="Peer-reviewed journal papers, conference proceedings, technical reports, and conference talks by Andrea Rausa on CFD, aerodynamics, and aircraft icing."
   section="publications"
 >
-  <div class="page-hero">
+  <header class="page-head">
     <div class="container">
-      <p class="eyebrow">Scientific output</p>
-      <h1>Publications &amp; Talks.</h1>
-      <p>
-        Peer-reviewed journal articles, conference papers, technical reports, and invited/workshop presentations.
-        Automatically synchronized quarterly with OpenAlex (ORCID {publicationsMeta.orcid}) and merged with curated records.
+      <p class="page-meta">Publications</p>
+      <h1>Publications</h1>
+      <p class="lede">
+        Journal articles, conference papers and technical reports, plus the talks and seminars I have given. The list is
+        updated quarterly from OpenAlex and merged with entries I curate by hand.
       </p>
     </div>
-  </div>
+  </header>
 
-  <section class="section light">
+  <section class="section" id="papers">
     <div class="container">
-      <div class="section-head">
-        <div>
-          <p class="section-label">Bibliography</p>
-          <h2>Research papers and proceedings.</h2>
-        </div>
-        <p class="section-intro">
-          Search by title, year, venue, or author, or narrow results by publication type.
-        </p>
-      </div>
-
       <div class="sync-bar" aria-label="OpenAlex synchronization status">
-        <div class="sync-meta">
-          <span class="sync-dot" aria-hidden="true"></span>
-          <span>OpenAlex sync · <strong>{syncedDate}</strong></span>
+        <p class="sync-meta">
+          <span>OpenAlex sync · <time datetime={syncedDate}>{syncedDate}</time></span>
           <span class="sync-sep" aria-hidden="true">·</span>
           <span><strong id="pub-count">{publications.length}</strong> entries</span>
           <span class="sync-sep" aria-hidden="true">·</span>
-          <a href={orcidUrl} target="_blank" rel="noopener noreferrer">ORCID {publicationsMeta.orcid} ↗</a>
+          <a href={orcidUrl} target="_blank" rel="noopener noreferrer">ORCID {publicationsMeta.orcid}</a>
           <span class="sync-sep" aria-hidden="true">·</span>
-          <a href={openAlexUrl} target="_blank" rel="noopener noreferrer">OpenAlex ↗</a>
-        </div>
-        <div class="sync-actions">
-          <button type="button" class="sync-btn" id="btn-live-sync" data-author-id={publicationsMeta.authorId}>
-            Check OpenAlex live ↻
-          </button>
-          <a class="sync-btn sync-btn-secondary" href={ghActionUrl} target="_blank" rel="noopener noreferrer">
-            Force repo sync ↗
-          </a>
-        </div>
+          <a href={openAlexUrl} target="_blank" rel="noopener noreferrer">OpenAlex author record</a>
+        </p>
+        <button type="button" class="sync-btn" id="btn-live-sync" data-author-id={publicationsMeta.authorId}>
+          Check for new entries
+        </button>
       </div>
       <p class="sync-status" id="live-sync-status" aria-live="polite" hidden></p>
 
       <div class="filters">
         <label for="pub-search" class="sr-only">Search publications</label>
-        <input type="search" id="pub-search" placeholder="Search publications…" autocomplete="off" />
+        <input type="search" id="pub-search" placeholder="Search by title, author, venue or year…" autocomplete="off" />
         <label for="pub-type" class="sr-only">Publication type</label>
         <select id="pub-type" aria-label="Publication type">
           <option value="all">All types</option>
-          <option value="Journal">Journals</option>
-          <option value="Conference">Conferences</option>
+          <option value="Journal">Journal articles</option>
+          <option value="Conference">Conference papers</option>
           <option value="Technical report">Technical reports</option>
           <option value="Book chapter">Book chapters</option>
         </select>
@@ -75,22 +58,16 @@ const ghActionUrl = 'https://github.com/rois1995/rois1995.github.io/actions/work
         {publications.map((pub) => <PubRow pub={pub} />)}
       </div>
       <p class="empty-state" id="pub-empty" hidden>No matching publications. Try a different term or filter.</p>
-      <p style="margin-top:24px;font-size:13px;color:var(--copy)">
-        Bibliography updates automatically every 3 months via GitHub Actions + OpenAlex (and can be triggered manually anytime).
-      </p>
     </div>
   </section>
 
-  <section class="section" id="talks">
+  <section class="section alt" id="talks">
     <div class="container">
       <div class="section-head">
+        <h2>Talks &amp; seminars</h2>
         <div>
-          <p class="section-label">Dissemination</p>
-          <h2>Conference Talks, Workshops &amp; Seminars.</h2>
+          <p>Conference presentations, workshop contributions (HLPW, NATO AVT) and invited seminars.</p>
         </div>
-        <p class="section-intro">
-          Selected oral presentations, international workshop contributions (HLPW, NATO AVT), and technical seminars.
-        </p>
       </div>
 
       <div class="talk-list">
@@ -157,7 +134,7 @@ const ghActionUrl = 'https://github.com/rois1995/rois1995.github.io/actions/work
           liveBtn.textContent = 'Checking OpenAlex…';
           if (statusEl) {
             statusEl.hidden = false;
-            statusEl.textContent = 'Querying OpenAlex live API…';
+            statusEl.textContent = 'Querying the OpenAlex API…';
           }
           try {
             const res = await fetch(
@@ -208,21 +185,24 @@ const ghActionUrl = 'https://github.com/rois1995/rois1995.github.io/actions/work
               p.textContent = `${authors} · ${venue}`;
               body.append(h3, p);
 
+              const actions = document.createElement('div');
+              actions.className = 'pub-actions';
               let tail;
               if (doi) {
                 tail = document.createElement('a');
                 tail.href = `https://doi.org/${doi}`;
                 tail.target = '_blank';
                 tail.rel = 'noopener noreferrer';
-                tail.textContent = 'DOI ↗';
+                tail.textContent = 'DOI';
               } else {
                 tail = document.createElement('span');
                 tail.className = 'pub-type';
                 tail.style.cssText = 'font-size:12px;color:var(--copy)';
                 tail.textContent = pubType;
               }
+              actions.append(tail);
 
-              art.append(yearSpan, body, tail);
+              art.append(yearSpan, body, actions);
               listEl.prepend(art);
               added++;
             }
@@ -234,12 +214,12 @@ const ghActionUrl = 'https://github.com/rois1995/rois1995.github.io/actions/work
             if (statusEl) {
               statusEl.textContent =
                 added > 0
-                  ? `Found ${added} new record(s) on OpenAlex and added them above. Use "Force repo sync" to persist them permanently.`
-                  : 'Bibliography is up to date with OpenAlex.';
+                  ? `Found ${added} new record${added === 1 ? '' : 's'} on OpenAlex and added ${added === 1 ? 'it' : 'them'} above for this visit. They will be stored at the next quarterly sync.`
+                  : 'The bibliography is up to date with OpenAlex.';
             }
           } catch (err) {
             if (statusEl) {
-              statusEl.textContent = 'Could not reach OpenAlex right now. You can retry or trigger the GitHub Action sync.';
+              statusEl.textContent = 'Could not reach OpenAlex right now. You can retry in a moment.';
             }
           } finally {
             liveBtn.disabled = false;

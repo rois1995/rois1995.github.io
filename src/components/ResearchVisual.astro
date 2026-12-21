@@ -16,7 +16,6 @@ interface Props {
 const {
   slug,
   title,
-  category,
   compact = false,
   imageSrc,
   imageAlt,
@@ -94,5 +93,4 @@ const uid = `${slug}-${compact ? 'c' : 'f'}`;
       )}
     </>
   )}
-  <span class="visual-badge" aria-hidden="true">{category}</span>
 </div>

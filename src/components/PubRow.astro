@@ -48,10 +48,10 @@ const bibtex = bibLines.join('\n');
     </button>
     {pub.doi ? (
       <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" aria-label={`Read ${pub.title} via DOI`}>
-        DOI ↗
+        DOI
       </a>
     ) : (
-      <span class="pub-type" style="font-size:12px;color:var(--copy)">{pub.type}</span>
+      <span class="pub-type">{pub.type}</span>
     )}
   </div>
 </article>

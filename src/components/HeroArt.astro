@@ -6,6 +6,7 @@
       <button type="button" class="foil-btn" data-preset="23012">NACA 23012</button>
       <button type="button" class="foil-btn" data-preset="RAE2822">RAE 2822</button>
     </div>
+    <button type="button" class="foil-apply" data-gust-btn>Send a gust</button>
     <form class="foil-custom" data-foil-form novalidate>
       <label for="naca-input" class="sr-only">Custom NACA 4 or 5 digit code</label>
       <input
@@ -31,7 +32,7 @@
       </div>
       <canvas class="cfd-canvas cfd-flow-canvas" data-flow-canvas width="390" height="285"></canvas>
       <div class="cfd-hud cfd-hud-bottom" aria-hidden="true">
-        <span class="hud-hint-fixed">DRAG c/4 TO PITCH · SCROLL FOR GUST</span>
+        <span class="hud-hint-fixed">DRAG TO PITCH</span>
         <span class="hud-fixed hud-sep-state" data-sep-readout>f = 1.00 · ATTACHED</span>
       </div>
     </div>
@@ -50,8 +51,8 @@
   </div>
 
   <figcaption class="hero-caption">
-    <strong>Fig. 1.</strong> Unsteady 2D aerodynamic response of the
-    <strong data-caption-foil>NACA 2412</strong> airfoil (incompressible lumped-vortex method with Kelvin free-wake shedding and Leishman–Beddoes dynamic-stall separation, <em>M</em><sub>∞</sub> ≪ 1). Drag vertically to pitch around <em>c</em>/4 or scroll to inject a convecting vertical gust <em>w<sub>g</sub></em>/<em>U</em><sub>∞</sub>; the right panel records <em>C<sub>L</sub></em>(<em>t</em>) and <em>C<sub>D</sub></em>(<em>t</em>) over a rolling 10 s window.
+    A small unsteady flow model running in your browser. Drag the <strong data-caption-foil>NACA 2412</strong> to pitch it,
+    or send it a gust, and watch the flow respond.
   </figcaption>
 </figure>
 
@@ -454,7 +455,7 @@
     }
 
     // =========================================================================
-    // 3. INTERACTION: MOUSE DRAG TO PITCH (c/4) + SCROLL VELOCITY GUSTS
+    // 3. INTERACTION: MOUSE DRAG TO PITCH (c/4) + GUST BUTTON
     // =========================================================================
     let isDragging = false;
     let isHovering = false;
@@ -511,28 +512,12 @@
 
     const t0 = performance.now();
     let lastFrameTime = t0;
-    let lastScrollY = window.scrollY;
-    let lastScrollTime = t0;
-    let rawScrollVel = 0;
+    let gustDrive = 0;
     let smoothGust = 0;
 
-    window.addEventListener('scroll', () => {
-      const now = performance.now();
-      const y = window.scrollY;
-      const dt = Math.max(0.012, (now - lastScrollTime) / 1000);
-      const dy = y - lastScrollY;
-      if (dy !== 0) {
-        rawScrollVel = rawScrollVel * 0.3 + (dy / dt) * 0.7;
-      }
-      lastScrollY = y;
-      lastScrollTime = now;
-    }, { passive: true });
-
-    window.addEventListener('wheel', (e) => {
-      if (Math.abs(e.deltaY) > 0) {
-        rawScrollVel = rawScrollVel * 0.35 + e.deltaY * 26 * 0.65;
-      }
-    }, { passive: true });
+    // One vertical gust, sent on request only (never by page scrolling).
+    const gustBtn = document.querySelector('[data-gust-btn]');
+    if (gustBtn) gustBtn.addEventListener('click', () => { gustDrive = 700; });
 
     const X_MIN = -0.95;
     const X_MAX = 2.15;
@@ -1075,10 +1060,10 @@
       lastFrameTime = now;
       const elapsedSec = (now - t0) / 1000;
 
-      rawScrollVel *= Math.exp(-dt / 0.24);
-      if (Math.abs(rawScrollVel) < 1) rawScrollVel = 0;
+      gustDrive *= Math.exp(-dt / 0.24);
+      if (Math.abs(gustDrive) < 1) gustDrive = 0;
 
-      const targetGust = 0.55 * Math.tanh(rawScrollVel / 420);
+      const targetGust = 0.55 * Math.tanh(gustDrive / 420);
       smoothGust += (targetGust - smoothGust) * Math.min(1, dt * 18);
 
       solAccum += dt * 1.45;

@@ -1,0 +1,11 @@
+---
+import type { ResearchFigure } from '../data/research';
+interface Props { figure: ResearchFigure; n: number; eager?: boolean }
+const { figure, n, eager = false } = Astro.props;
+---
+<figure class:list={['story-figure', { cover: figure.fit === 'cover' }]}>
+  <button type="button" class="gallery-zoom" data-lightbox-src={figure.src} data-lightbox-alt={figure.alt} aria-label={`Zoom figure ${n}`}>
+    <img src={figure.src} alt={figure.alt} loading={eager ? 'eager' : 'lazy'} />
+  </button>
+  <figcaption><span class="fig-number">Fig. {n}.</span> <Fragment set:html={figure.caption} /></figcaption>
+</figure>

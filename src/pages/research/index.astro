@@ -9,8 +9,8 @@ import { visibleProjects as projects } from '../../data/research';
       <p class="page-meta">Research</p>
       <h1>Four problems in computational aerodynamics</h1>
       <p class="lede">
-        Swept tailplanes, high-lift wings, ice shedding and boundary-layer transition. Each project below is published work;
-        the figures are small interactive models I built to show the dominant physics, not the original data.
+        They have one thing in common: the answer depends on a small region of flow that is hard to compute. Each page
+        tells the story of one problem, with results from the papers and a small interactive sketch of the physics.
       </p>
     </div>
   </header>
@@ -18,8 +18,8 @@ import { visibleProjects as projects } from '../../data/research';
     <div class="container">
       <div class="project-list">{projects.map(project => <ResearchCard project={project} />)}</div>
       <p class="note">
-        Only completed, publicly documented projects appear here. Each page links to the peer-reviewed papers and to any public code.
-        Where a reduced-order figure is used, the caption says so; the quantitative results are in the publications.
+        Only completed, publicly documented projects appear here. The interactive sketches are simplified models made for
+        this site; the quantitative results are in the linked publications.
       </p>
     </div>
   </section>

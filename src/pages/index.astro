@@ -15,22 +15,19 @@ import { contributions } from '../data/software';
           <p class="hero-kicker">Politecnico di Milano · Aerospace Engineering</p>
           <h1>Andrea Rausa</h1>
           <p class="hero-role">CFD researcher and developer of the open-source SU2 solver</p>
-        </div>
-        <div>
           <p class="hero-lede">
-            I am a postdoctoral researcher in the Department of Aerospace Science and Technology at Politecnico di Milano,
-            where I also completed my Ph.D. in 2024. My work sits between CFD solver development and wind-tunnel measurements:
-            high-lift wings, laminar–turbulent transition, aircraft icing and ice shedding. The figures on this site are small
-            reduced-order models I built to make the physics easier to see; they are not the published data.
+            I study flows that are hard to predict: wings close to stall, air turning turbulent, ice breaking off a spinning
+            blade. I build the simulations, improve the solver behind them and check the results against experiments.
           </p>
           <div class="hero-links">
             <a href="mailto:andrea.rausa@polimi.it">andrea.rausa@polimi.it</a>
             <a href="https://github.com/rois1995" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="https://orcid.org/0000-0002-0149-9697" target="_blank" rel="noopener noreferrer">ORCID</a>
+            <a href="/about/">About me</a>
           </div>
         </div>
+        <HeroArt />
       </div>
-      <HeroArt />
     </div>
   </section>
 
@@ -53,14 +50,13 @@ import { contributions } from '../data/software';
         <h2>Research</h2>
         <div>
           <p>
-            I work on flows where separation, transition or phase change decide the answer. Each figure is interactive:
-            scroll over it to change the condition, or drag the airfoil in Fig. 1 to pitch it. The pages below link the models
-            to the papers behind them.
+            Four problems where a small region of flow decides the answer. The images come from the work itself;
+            each page explains the question, what we did and what came out of it.
           </p>
         </div>
       </div>
       <div class="project-list">
-        {projects.slice(0, 4).map(project => <ResearchCard project={project} compact />)}
+        {projects.slice(0, 4).map(project => <ResearchCard project={project} />)}
       </div>
     </div>
   </section>
@@ -71,13 +67,13 @@ import { contributions } from '../data/software';
         <h2>Software</h2>
         <div>
           <p>
-            Most of my coding goes into SU2. I have worked on MPI-aware output, moving-grid fluxes, rotational periodicity,
-            pressure-based flow solvers, scalar convection and the Spalart–Allmaras and Langtry–Menter transition models.
+            Most of my code goes into SU2, an open-source solver used by research groups around the world. I work on the parts
+            that decide whether a large simulation runs, converges and can be trusted.
           </p>
         </div>
       </div>
       <ul class="contrib-list">
-        {contributions.slice(0, 4).map((item) => (
+        {contributions.slice(0, 3).map((item) => (
           <li class="contrib-row">
             <p class="contrib-area">{item.area}</p>
             <div class="contrib-body">
@@ -105,48 +101,12 @@ import { contributions } from '../data/software';
             Journal articles, conference papers and technical reports. The full list, conference talks and one-click BibTeX
             export are on the publications page.
           </p>
-          <a class="text-link head-link" href="/publications/">All publications and talks</a>
         </div>
       </div>
       <div class="pub-list">
-        {publications.slice(0, 4).map(pub => <PubRow pub={pub} />)}
+        {publications.slice(0, 3).map(pub => <PubRow pub={pub} />)}
       </div>
-    </div>
-  </section>
-
-  <section class="section alt" id="about">
-    <div class="container split">
-      <div class="prose">
-        <h2>About</h2>
-        <p>
-          I am a postdoctoral researcher in the Department of Aerospace Science and Technology at Politecnico di Milano,
-          where I also completed my Ph.D. in 2024. My work is mostly numerical, but it stays close to experiments: I compare
-          RANS and transition models against wind-tunnel data, and I try to leave the codes I touch a little more reliable
-          than I found them.
-        </p>
-        <p>
-          Alongside research I look after a few small tools for meshing, potential flows and grid adaptation, and I have
-          supported courses in computational fluid dynamics, fluid dynamics and aerodynamics.
-        </p>
-        <p><a class="text-link" href="/about/">Background, awards and tools</a></p>
-      </div>
-      <div>
-        <p class="aside-title">Appointments &amp; education</p>
-        <div class="cv-list">
-          <div class="cv-row">
-            <span class="cv-date">2024 – present</span>
-            <div><h3>Postdoctoral Researcher</h3><p>Politecnico di Milano · Department of Aerospace Science and Technology</p></div>
-          </div>
-          <div class="cv-row">
-            <span class="cv-date">2020 – 2024</span>
-            <div><h3>Ph.D. in Aerospace Engineering</h3><p>Politecnico di Milano</p></div>
-          </div>
-          <div class="cv-row">
-            <span class="cv-date">2017 – 2020</span>
-            <div><h3>M.Sc. in Aeronautical Engineering</h3><p>Politecnico di Milano · 110/110 cum laude</p></div>
-          </div>
-        </div>
-      </div>
+      <p class="section-foot"><a class="text-link" href="/publications/">All publications and talks</a></p>
     </div>
   </section>
 </Base>

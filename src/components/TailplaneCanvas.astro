@@ -4,15 +4,14 @@ interface Props {
 }
 const { title } = Astro.props;
 ---
-<div class="highlift-wrap tailplane-wrap" role="img" aria-label={`Interactive 3D swept tailplane and multifidelity CL(alpha, delta) plot for ${title}`}>
+<div class="highlift-wrap tailplane-wrap" role="img" aria-label={`Interactive 3D swept tailplane and illustrative lift curve for ${title}`}>
   <canvas class="highlift-canvas" data-tailplane-canvas width="640" height="360"></canvas>
   <div class="highlift-hud highlift-hud-top" aria-hidden="true">
     <span class="hl-fixed hl-tag">MONNALISA · 3D SWEPT</span>
     <span class="hl-fixed hl-alpha" data-tp-delta>δ = +0.0°</span>
-    <span class="hl-fixed hl-cl" data-tp-clmax>C<sub>L,max</sub> = 0.96</span>
   </div>
   <div class="highlift-hud highlift-hud-bottom" aria-hidden="true">
-    <span>01 · MULTIFIDELITY TAILPLANE</span>
+    <span>01 · SWEPT TAILPLANE</span>
     <span>SCROLL → FLAP δ</span>
   </div>
 </div>
@@ -22,21 +21,18 @@ const { title } = Astro.props;
     const canvases = document.querySelectorAll('[data-tailplane-canvas]');
     if (!canvases.length) return;
 
-    // Reference multifidelity CL(alpha, delta) curves at δ = -35°, 0°, +35°
+    // Illustrative CL(alpha, delta) trends (not measured or computed data) at δ = -35°, 0°, +35°
     // alpha in degrees from -4° to +18°; piecewise continuous interpolation for intermediate δ
     const ALPHAS = [-4, -1, 2, 5, 8, 10, 12, 14, 16, 18];
     const DATA = {
       '-35': {
-        rans: [-0.68, -0.45, -0.22, 0.00, 0.21, 0.33, 0.43, 0.50, 0.52, 0.47],
-        wt:   [-0.65, -0.43, -0.20, 0.02, 0.19, 0.31, 0.40, 0.47, 0.49, 0.44]
+        cl: [-0.68, -0.45, -0.22, 0.00, 0.21, 0.33, 0.43, 0.50, 0.52, 0.47]
       },
       0: {
-        rans: [-0.30, -0.07, 0.16, 0.39, 0.61, 0.74, 0.85, 0.93, 0.96, 0.92],
-        wt:   [-0.29, -0.06, 0.15, 0.38, 0.59, 0.72, 0.82, 0.90, 0.94, 0.89]
+        cl: [-0.30, -0.07, 0.16, 0.39, 0.61, 0.74, 0.85, 0.93, 0.96, 0.92]
       },
       '35': {
-        rans: [ 0.48,  0.69, 0.90, 1.09, 1.25, 1.33, 1.38, 1.41, 1.36, 1.27],
-        wt:   [ 0.43,  0.64, 0.84, 1.02, 1.18, 1.26, 1.32, 1.34, 1.28, 1.19]
+        cl: [ 0.48,  0.69, 0.90, 1.09, 1.25, 1.33, 1.38, 1.41, 1.36, 1.27]
       }
     };
 
@@ -52,9 +48,8 @@ const { title } = Astro.props;
         highKey = '35';
         t = d / 35;
       }
-      const rans = ALPHAS.map((_, i) => DATA[lowKey].rans[i] * (1 - t) + DATA[highKey].rans[i] * t);
-      const wt = ALPHAS.map((_, i) => DATA[lowKey].wt[i] * (1 - t) + DATA[highKey].wt[i] * t);
-      return { rans, wt };
+      const cl = ALPHAS.map((_, i) => DATA[lowKey].cl[i] * (1 - t) + DATA[highKey].cl[i] * t);
+      return { cl };
     };
 
     // 3D perspective projection for the swept tailplane (left side of canvas)
@@ -149,7 +144,6 @@ const { title } = Astro.props;
         canvas,
         ctx: canvas.getContext('2d'),
         deltaEl: wrap ? wrap.querySelector('[data-tp-delta]') : null,
-        clEl: wrap ? wrap.querySelector('[data-tp-clmax]') : null,
         lastDelta: null,
         lastW: 0,
         lastH: 0
@@ -190,12 +184,10 @@ const { title } = Astro.props;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      const { rans, wt } = interpCurve(deltaDeg);
-      const clMax = Math.max(...rans);
+      const { cl } = interpCurve(deltaDeg);
       const deltaSign = deltaDeg >= 0 ? '+' : '−';
 
       if (deltaEl) deltaEl.textContent = `δ = ${deltaSign}${Math.abs(deltaDeg).toFixed(1)}°`;
-      if (clEl) clEl.innerHTML = `C<sub>L,max</sub> = ${clMax.toFixed(2)}`;
 
       // Background gradient & technical grid
       const bg = ctx.createLinearGradient(0, 0, w, h);
@@ -485,8 +477,8 @@ const { title } = Astro.props;
         ? `600 9px ${mono}`
         : `600 10px ${mono}`;
       const plotTitle = compact
-        ? `C_L(α, δ=${deltaSign}${Math.abs(deltaDeg).toFixed(0)}°)`
-        : `C_L(α, δ=${deltaSign}${Math.abs(deltaDeg).toFixed(0)}°) · MULTIFIDELITY`;
+        ? `CL(α, δ=${deltaSign}${Math.abs(deltaDeg).toFixed(0)}°)`
+        : `CL(α, δ=${deltaSign}${Math.abs(deltaDeg).toFixed(0)}°) · SKETCH`;
       ctx.fillText(plotTitle, px + (compact ? 9 : 14), py + (compact ? 18 : 22));
 
       const gx0 = px + (compact ? 23 : 31);
@@ -526,38 +518,25 @@ const { title } = Astro.props;
       ctx.lineWidth = 1.3;
       ctx.beginPath();
       ALPHAS.forEach((a, i) => {
-        const sx = mapX(a), sy = mapY(DATA['0'].rans[i]);
+        const sx = mapX(a), sy = mapY(DATA['0'].cl[i]);
         if (i === 0) ctx.moveTo(sx, sy);
         else ctx.lineTo(sx, sy);
       });
       ctx.stroke();
       ctx.restore();
 
-      // Live interpolated RANS curve (smooth teal)
+      // Interpolated curve at the current deflection (smooth teal)
       ctx.strokeStyle = '#70ddc6';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ALPHAS.forEach((a, i) => {
-        const sx = mapX(a), sy = mapY(rans[i]);
+        const sx = mapX(a), sy = mapY(cl[i]);
         if (i === 0) ctx.moveTo(sx, sy);
         else ctx.lineTo(sx, sy);
       });
       ctx.stroke();
 
-      // Live interpolated Wind Tunnel experimental points (orange circles)
-      for (let i = 0; i < ALPHAS.length; i++) {
-        const sx = mapX(ALPHAS[i]);
-        const sy = mapY(wt[i]);
-        ctx.beginPath();
-        ctx.arc(sx, sy, 3.4, 0, Math.PI * 2);
-        ctx.fillStyle = '#f4a261';
-        ctx.fill();
-        ctx.strokeStyle = '#091a26';
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-      }
-
-      // Legend at bottom of plot (dashed δ=0 baseline + RANS + WT), laid out sequentially
+      // Legend at bottom of plot (dashed δ=0 baseline + deflected trend), laid out sequentially
       const legY = py + ph - (compact ? 10 : 12);
       const legFont = `${compact ? 8 : 9}px ${mono}`;
       const legText = '#b7d8de';
@@ -582,22 +561,13 @@ const { title } = Astro.props;
       ctx.fillStyle = legText;
       ctx.fillText(dLabel, lx, legY);
       lx += ctx.measureText(dLabel).width + gapAfterTxt;
-      // RANS curve
+      // Deflected curve
       ctx.strokeStyle = '#70ddc6';
       ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(lx, legY - 3); ctx.lineTo(lx + symW, legY - 3); ctx.stroke();
       lx += symW + gapAfterSym;
       ctx.fillStyle = legText;
-      ctx.fillText('RANS', lx, legY);
-      lx += ctx.measureText('RANS').width + gapAfterTxt;
-      // WT markers
-      ctx.beginPath();
-      ctx.arc(lx + (compact ? 2.4 : 2.8), legY - 3, compact ? 2.2 : 2.6, 0, Math.PI * 2);
-      ctx.fillStyle = '#f4a261';
-      ctx.fill();
-      lx += compact ? 6.5 : 7.5;
-      ctx.fillStyle = legText;
-      ctx.fillText('WT', lx, legY);
+      ctx.fillText(compact ? 'trend' : 'illustrative trend', lx, legY);
     };
 
     let scheduled = false;

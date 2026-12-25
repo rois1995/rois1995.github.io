@@ -48,15 +48,15 @@ export const repositories: SoftwareRepository[] = [
   {
     name: 'LaplaceSolver',
     area: 'PDE & Potential-Field Numerics',
-    visibility: 'Private',
+    visibility: 'Public',
     description:
-      'Dedicated numerical solver for Laplace-type elliptic boundary-value problems in aerodynamic and computational-mesh workflows (such as potential-flow fields and smooth mesh/field operators).',
+      'A compact Python solver for Laplace-type problems on unstructured grids, used to try out and verify discretisation choices on small cases.',
     highlights: [
-      'Modular numerical solver architecture',
-      'Designed for verification and CFD pre/post-processing workflows',
+      'Structured and unstructured 2D and 3D grids, including tetrahedra, prisms and pyramids',
+      'Verification cases included in the repository',
     ],
-    stack: ['C++', 'Numerical PDEs'],
-    requestSubject: 'Code request: LaplaceSolver',
+    stack: ['Python', 'Unstructured grids', 'Numerical PDEs'],
+    url: 'https://github.com/rois1995/LaplaceSolver',
   },
   {
     name: 'MeshAdaptation',

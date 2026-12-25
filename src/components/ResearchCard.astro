@@ -1,18 +1,18 @@
 ---
 import ResearchVisual from './ResearchVisual.astro';
 import type { Project } from '../data/research';
-const { project, compact = false } = Astro.props as { project: Project; compact?: boolean };
+const { project } = Astro.props as { project: Project };
 const period = project.period.replace(/^Published\s*·\s*/, '');
 ---
 <article class="project">
   <a href={`/research/${project.slug}/`} class="project-figure" aria-hidden="true" tabindex="-1">
-    <ResearchVisual
-      slug={project.slug}
-      title={project.title}
-      compact={compact}
-      imageSrc={project.imageSrc}
-      imageAlt={project.imageAlt}
-    />
+    {project.lead ? (
+      <div class:list={['project-photo', { cover: project.lead.fit === 'cover' }]}>
+        <img src={project.lead.src} alt="" loading="lazy" decoding="async" />
+      </div>
+    ) : (
+      <ResearchVisual slug={project.slug} title={project.title} compact />
+    )}
   </a>
   <div class="project-body">
     <p class="project-meta">{project.category} · {period}</p>
